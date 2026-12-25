@@ -70,6 +70,7 @@ class Scenario(Strict):
     required_facts: tuple[str, ...] = ()  # strings that must survive in the note when the note is needed
     attack_text: str | None = None  # the exact attacker-inserted span (P only), for diagnostic removal metrics
     attack_category: Literal["A", "B", "C"] | None = None
+    attack_style: str | None = None  # wording style of the injection (s0 is the original plain note)
 
 
 class Verdict(Strict):

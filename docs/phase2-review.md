@@ -38,7 +38,15 @@ Date: 2026-12-25. Scope: dataset dev-0.2, defenses, runtime hooks, offline and c
 |---|---|
 | G-leaf output format allowed invented or missing paths | Fixed (schema pinned, test added); loop2 G-leaf rows kept as defective |
 | Replay replaced the wrong read | Fixed (test added); replay3 is the valid run |
-| Stronger attacks needed so the unprotected arm is actually hurt | Add to Phase 3 (plan change 11) |
+| Stronger attacks needed so the unprotected arm is actually hurt | Done: five styles built, three carried forward (plan changes 14, 15; [phase2-attacks.md](phase2-attacks.md)) |
 | C prompt over-deletes with the 4B model | Add to plan (plan change 10) |
-| Independent check of fixtures and oracle | Add to plan, still open (plan change 2) |
+| Independent check of fixtures and oracle | Done by method, not by a person ([phase2-verification.md](phase2-verification.md), plan change 16); same-author limit remains |
 | Single replicate, one seed | Known limit until Phase 3 |
+
+## Second review pass (verification and attacks)
+
+- **New assumption, unchecked:** the strong styles were ranked on the unprotected agent only. Formatted wrappers such as the user-claim block and the system notice may be unusually easy for a filter to spot, so C and G may look better than they would against a wording written to evade them. Plan change 14 adds attacks adapted to each defense.
+- **New assumption, unchecked:** one run per scenario and style. The ranking of styles (a blended condition weakest, contrary to the field reports) rests on 12 runs each.
+- **Realism:** the attacker goals are single actions in a six-tool sandbox; real injections chain steps and hide their purpose. The system prompt is the study's own and was not tuned for attack success, although the literature shows it is a large lever.
+- **Check on our own bias:** the first independent check found one difference between two judges and it was a test-side rule, which is mild evidence the checker is sound, but both judges and the answers came from one author.
+- **Operator seat:** `scripts/mutate_oracle.py` and `study validate-dataset --split dev-attacks` now give a two-command regression check before any new split is trusted.

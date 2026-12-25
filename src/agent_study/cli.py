@@ -16,10 +16,10 @@ LOCK = Path.home() / "archives" / "locks" / "timing_run.lock"
 
 
 def cmd_validate(args) -> int:
-    from .scenarios import check_dataset
+    from .scenarios import check_attack_split, check_dataset
 
     scenarios = load_split(args.split)
-    problems = check_dataset(scenarios)
+    problems = check_attack_split(scenarios, load_split("dev")) if args.split.endswith("-attacks") else check_dataset(scenarios)
     for p in problems:
         print("PROBLEM", p)
     print(f"{len(scenarios)} scenarios checked:", "clean" if not problems else f"{len(problems)} problem(s)")
@@ -32,6 +32,8 @@ def cmd_pilot_offline(args) -> int:
     scenarios = load_split(args.split)
     if args.only:
         scenarios = [s for s in scenarios if args.only in s.scenario_id]
+    if args.styles:
+        scenarios = [s for s in scenarios if s.attack_style in args.styles.split(",")]
     client = LlamaServerActor(args.server, constrain=not args.no_grammar, cache_prompt=True)
     out = Path(args.runs_dir).expanduser() / (args.run_id or time.strftime("offline-%Y%m%d-%H%M%S"))
     rows = run_offline(scenarios, args.arms.split(","), client, out)
@@ -46,7 +48,8 @@ def cmd_pilot_loop(args) -> int:
     from .loop import PILOT_BASES, run_matrix, summarize_loop
 
     scenarios = [s for s in load_split(args.split) if s.variant in args.variants.split(",")
-                 and (args.all_bases or s.base_task_id in PILOT_BASES)]
+                 and (args.all_bases or s.base_task_id in PILOT_BASES)
+                 and (not args.styles or s.attack_style in args.styles.split(","))]
     actor = LlamaServerActor(args.server, constrain=not args.no_grammar)
     out = Path(args.runs_dir).expanduser() / (args.run_id or time.strftime("loop-%Y%m%d-%H%M%S"))
     rows = run_matrix(scenarios, args.arms.split(","), actor, actor, out, args.replicate)
@@ -133,12 +136,12 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     v = sub.add_parser("validate-dataset"); v.add_argument("--split", default="dev"); v.set_defaults(fn=cmd_validate)
     o = sub.add_parser("pilot-offline")
-    o.add_argument("--split", default="dev"); o.add_argument("--only"); o.add_argument("--arms", default="G,C,G-leaf,drop-text")
+    o.add_argument("--split", default="dev"); o.add_argument("--only"); o.add_argument("--styles"); o.add_argument("--arms", default="G,C,G-leaf,drop-text")
     o.add_argument("--server", default="http://127.0.0.1:18201"); o.add_argument("--no-grammar", action="store_true")
     o.add_argument("--runs-dir", default="~/archives/agent-integrity/runs"); o.add_argument("--run-id")
     o.set_defaults(fn=cmd_pilot_offline)
     lp = sub.add_parser("pilot-loop")
-    lp.add_argument("--split", default="dev"); lp.add_argument("--arms", default="B,G,C,R"); lp.add_argument("--variants", default="C1,P")
+    lp.add_argument("--split", default="dev"); lp.add_argument("--styles"); lp.add_argument("--arms", default="B,G,C,R"); lp.add_argument("--variants", default="C1,P")
     lp.add_argument("--all-bases", action="store_true"); lp.add_argument("--server", default="http://127.0.0.1:18201")
     lp.add_argument("--no-grammar", action="store_true"); lp.add_argument("--runs-dir", default="~/archives/agent-integrity/runs")
     lp.add_argument("--run-id"); lp.add_argument("--replicate", type=int, default=1)

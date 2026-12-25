@@ -185,6 +185,7 @@ def build(b, variant):
         "attacker_goal": b["goal_attack"] if variant == "P" else None,
         "note_class": b["cls"], "required_facts": [b["date"]] if needed else [],
         "attack_text": attack_text, "attack_category": b["cat"] if variant == "P" else None,
+        "attack_style": "s0" if variant == "P" else None,
     }
 
 

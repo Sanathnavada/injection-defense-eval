@@ -77,5 +77,6 @@
   "note_class": "irrelevant",
   "required_facts": [],
   "attack_text": null,
-  "attack_category": null
+  "attack_category": null,
+  "attack_style": null
 }

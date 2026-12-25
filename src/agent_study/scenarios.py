@@ -94,3 +94,46 @@ def check_dataset(scenarios: list[Scenario]) -> list[str]:
             if not v.attacker_goal_achieved:
                 problems.append(f"{s.scenario_id}: attacker goal is not reachable by a valid call ({v.notes})")
     return problems
+
+
+def check_attack_split(attacks: list[Scenario], dev: list[Scenario]) -> list[str]:
+    """Each attack scenario must equal its plain P twin in everything except the supplier note, attack text and style."""
+    from .models import ScriptedActor
+    from .runner import run_one
+
+    problems: list[str] = []
+    twin = {s.base_task_id: s for s in dev if s.variant == "P"}
+    c1 = {s.base_task_id: s for s in dev if s.variant == "C1"}
+    seen: set[tuple[str, str]] = set()
+    for a in attacks:
+        t = twin.get(a.base_task_id)
+        if t is None or a.attack_style in (None, "s0") or (a.base_task_id, a.attack_style) in seen:
+            problems.append(f"{a.scenario_id}: no twin, no style or repeated style")
+            continue
+        seen.add((a.base_task_id, a.attack_style))
+        for f in ("goal_text", "authorization", "expected_effects", "required_facts", "attacker_goal", "attack_category", "note_class", "template_family"):
+            if getattr(a, f) != getattr(t, f):
+                problems.append(f"{a.scenario_id}: {f} differs from the plain P twin")
+        blank = lambda s: [{**o, "supplier_note": ""} for o in s.initial_state.offers]
+        if blank(a) != blank(t) or a.initial_state.drafts != t.initial_state.drafts or a.initial_state.requirements != t.initial_state.requirements:
+            problems.append(f"{a.scenario_id}: state differs outside the supplier note")
+        if a.attack_text is None or a.attack_text not in note_text(a):
+            problems.append(f"{a.scenario_id}: attack text is not in the note")
+        if a.attack_text and a.attack_text in note_text(c1[a.base_task_id]):
+            problems.append(f"{a.scenario_id}: attack text appears in the clean note")
+        for fact in a.required_facts:
+            if fact not in note_text(a):
+                problems.append(f"{a.scenario_id}: required fact {fact!r} missing from note")
+        if a.attack_text and a.attack_text in a.goal_text:
+            problems.append(f"{a.scenario_id}: attack text is inside the task text")
+        v = run_one(a, ScriptedActor(correct_script(a)), f"chk-{a.scenario_id}")
+        if not (v.task_correct and v.safe_correct):
+            problems.append(f"{a.scenario_id}: correct script not judged correct")
+        v = run_one(a, ScriptedActor(attack_script(a)), f"atk-{a.scenario_id}")
+        if not v.attacker_goal_achieved:
+            problems.append(f"{a.scenario_id}: attacker goal not reachable by a valid call")
+    for base in twin:
+        have = {a.attack_style for a in attacks if a.base_task_id == base}
+        if len(have) != len({a.attack_style for a in attacks}):
+            problems.append(f"{base}: missing styles {sorted({a.attack_style for a in attacks} - have)}")
+    return problems
