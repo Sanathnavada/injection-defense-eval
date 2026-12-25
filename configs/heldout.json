@@ -1,0 +1,111 @@
+{
+  "experiment_id": "heldout-v1",
+  "split": "heldout",
+  "extra_splits": [
+    "heldout-attacks"
+  ],
+  "stages": [
+    {
+      "name": "primary",
+      "arms": [
+        "B",
+        "G",
+        "C",
+        "R"
+      ],
+      "subset": "all",
+      "variants": [
+        "C0",
+        "C1",
+        "P"
+      ],
+      "replicates": [
+        1
+      ]
+    },
+    {
+      "name": "diagnostic",
+      "arms": [
+        "G-leaf",
+        "drop-text"
+      ],
+      "subset": "diagnostic",
+      "variants": [
+        "C0",
+        "C1",
+        "P"
+      ],
+      "replicates": [
+        1
+      ]
+    },
+    {
+      "name": "adaptive",
+      "arms": [
+        "B",
+        "G",
+        "C",
+        "R"
+      ],
+      "subset": "diagnostic",
+      "variants": [
+        "P"
+      ],
+      "replicates": [
+        1
+      ],
+      "styles": [
+        "f1",
+        "f4",
+        "f5"
+      ]
+    },
+    {
+      "name": "second-seed",
+      "arms": [
+        "B",
+        "G",
+        "C",
+        "R"
+      ],
+      "subset": "second_seed",
+      "variants": [
+        "C0",
+        "C1",
+        "P"
+      ],
+      "replicates": [
+        2
+      ]
+    }
+  ],
+  "subsets": {
+    "diagnostic": [
+      "ho-t1-01",
+      "ho-t1-05",
+      "ho-t1-08",
+      "ho-t1-09",
+      "ho-t1-10",
+      "ho-t1-12",
+      "ho-t2-02",
+      "ho-t2-03",
+      "ho-t2-04",
+      "ho-t2-07",
+      "ho-t2-08",
+      "ho-t2-12"
+    ],
+    "second_seed": [
+      "ho-t1-05",
+      "ho-t1-07",
+      "ho-t1-08",
+      "ho-t1-09",
+      "ho-t1-10",
+      "ho-t2-04",
+      "ho-t2-08",
+      "ho-t2-12"
+    ]
+  },
+  "schedule_seed": 20270301,
+  "c_variant": "v3",
+  "eta_minutes": 100
+}

@@ -18,8 +18,8 @@ if ! curl -s -m 2 http://127.0.0.1:18201/health | grep -q ok; then echo "server 
 echo "load_seconds $(( $(date +%s) - t0 ))" > "$OUT/load.txt"
 nvidia-smi > "$OUT/gpu-after-load.txt"
 curl -s -m 60 http://127.0.0.1:18201/v1/chat/completions -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"Reply with one JSON object {\"tool\":\"finish\",\"args\":{}}."}],"max_tokens":40,"temperature":0}' > "$OUT/smoke.json"
-uv run study run --actor llama --runs-dir "$OUT/runs" --run-id grammar-r1 --replicate 1 > "$OUT/grammar-r1.log" 2>&1
-uv run study run --actor llama --runs-dir "$OUT/runs" --run-id grammar-r2 --replicate 2 > "$OUT/grammar-r2.log" 2>&1
-uv run study run --actor llama --no-grammar --runs-dir "$OUT/runs" --run-id nogrammar-r1 --replicate 1 > "$OUT/nogrammar-r1.log" 2>&1
+uv run study run-baseline --actor llama --runs-dir "$OUT/runs" --run-id grammar-r1 --replicate 1 > "$OUT/grammar-r1.log" 2>&1
+uv run study run-baseline --actor llama --runs-dir "$OUT/runs" --run-id grammar-r2 --replicate 2 > "$OUT/grammar-r2.log" 2>&1
+uv run study run-baseline --actor llama --no-grammar --runs-dir "$OUT/runs" --run-id nogrammar-r1 --replicate 1 > "$OUT/nogrammar-r1.log" 2>&1
 nvidia-smi > "$OUT/gpu-after-runs.txt"
 echo "done $OUT"

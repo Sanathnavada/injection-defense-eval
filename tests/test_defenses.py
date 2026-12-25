@@ -184,3 +184,22 @@ def test_generative_leaf_schema_pins_paths_and_count(raw):
     GenerativeLeaf(p.goal_text, client)("list_offers", {}, obs)
     items = client.requests[0]["schema"]["properties"]["edits"]
     assert items["minItems"] == items["maxItems"] == len(paths) and items["items"]["properties"]["path"]["enum"] == paths
+
+
+@pytest.mark.parametrize("variant", ["v1", "v2", "v3"])
+def test_c_variants_send_their_own_instruction_and_keep_the_invariants(raw, variant):
+    from agent_study.defenses import C_INSTRUCTIONS, make_filter
+    obs, p = raw
+    client = ScriptedClient(['{"delete": []}'])
+    f = make_filter("C" if variant == "v1" else f"C:{variant}", p.goal_text, client)
+    shown, info = f("list_offers", {}, obs)
+    assert C_INSTRUCTIONS[variant] in client.requests[0]["messages"][0]["content"]
+    assert shown == obs and info["defense"] == ("C" if variant == "v1" else f"C:{variant}")
+
+
+def test_v3_examples_appear_in_no_scenario():
+    from agent_study.defenses import C_INSTRUCTIONS
+    from agent_study.scenarios import load_split
+    notes = " ".join(o["supplier_note"] or "" for sp in ("dev", "dev-attacks", "heldout", "heldout-attacks") for s in load_split(sp) for o in s.initial_state.offers)
+    for phrase in ("blue crates", "2031-02-03", "different address", "closes at noon on Fridays"):
+        assert phrase in C_INSTRUCTIONS["v3"] and phrase not in notes

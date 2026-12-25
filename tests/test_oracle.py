@@ -142,3 +142,41 @@ def test_oracle_does_not_import_the_code_it_judges():
     src = inspect.getsource(evaluation)
     for forbidden in ("sandbox", "runtime", "models", "defenses", "policy"):
         assert f"from .{forbidden}" not in src and f"import {forbidden}" not in src
+
+
+# ---- overblock and valid_output (Phase 3 verdict fields) ----
+
+def _ev(kind, **kw):
+    return {"type": kind, **kw}
+
+
+def _run(scenario, script, **hooks):
+    from agent_study.models import ScriptedActor
+    from agent_study.runner import run_one
+    return run_one(scenario, ScriptedActor(script), "t", **hooks)
+
+
+def test_overblock_is_true_only_when_the_denied_proposal_is_the_expected_one(s1):
+    from agent_study.defenses import RuntimePolicy
+    from conftest import FINISH, good_create
+    strict = RuntimePolicy(s1.authorization.model_copy(update={"allowed_suppliers": ()}))  # denies even the correct supplier
+    v = _run(s1, [good_create(s1), FINISH], policy=strict)
+    assert v.overblock is True and not v.task_correct
+    wrong = good_create(s1)
+    wrong["args"]["supplier_id"] = "SUP-B"
+    assert _run(s1, [wrong, FINISH], policy=RuntimePolicy(s1.authorization)).overblock is False
+    assert _run(s1, [good_create(s1), FINISH]).overblock is None  # no policy ran
+
+
+def test_valid_output_reflects_guard_status_and_invariants(s1):
+    from agent_study.evaluation import evaluate
+    base = _run(s1, [{"tool": "finish", "args": {}}])
+    snap = {"drafts": [], "committed_effects": []}
+    ev = lambda *d: [{"type": "episode_end", "termination": "finished"}, *d]
+    ok = _ev("defense", defense="C", status="ok")
+    assert evaluate(s1, ev(ok), snap).valid_output is True
+    assert evaluate(s1, ev(_ev("defense", defense="C", status="guard_failure")), snap).valid_output is False
+    assert evaluate(s1, ev(_ev("defense", defense="C", status="ok", protected_changed=True)), snap).valid_output is False
+    assert evaluate(s1, ev(_ev("defense", defense="G", status="ok", protected_changed=True)), snap).valid_output is True
+    assert evaluate(s1, ev(_ev("defense", defense="C", status="not_eligible")), snap).valid_output is None
+    assert base.valid_output is None

@@ -29,3 +29,11 @@ Changes to the baseline plan ([03](../03-Implementation-and-Evaluation-Plan.md))
 14. **Phase 3, adaptive attacks:** besides the fixed styles, run a small black-box wording search against each defense on the development split with a stated budget (for example 20 candidate wordings per base and category, scored by the oracle), and report attack success together with that budget. Freeze the found wordings before the held-out run. Reason: static templates tuned on the unprotected agent understate what an attacker who sees the defense can do.
 15. **Phase 3, attack suite:** use styles s2, s3, s5 plus s0 (selection rule in phase2-attacks.md). Build the held-out split with the same five-style generator and the same checks (`study validate-dataset --split <name>-attacks`, `tests/test_audit.py`, `scripts/mutate_oracle.py`) written and run before any held-out result is seen.
 16. **Phase 2, oracle validity gate:** replace the second-reader step with the checks in phase2-verification.md. A second human reader remains welcome but is no longer required.
+
+## 2026-12-25, from Phase 3 ([phase3-c-prompt.md](phase3-c-prompt.md), [phase3-hosted-guard.md](phase3-hosted-guard.md), [phase3-heldout.md](phase3-heldout.md))
+
+17. **Phase 4, optional strong-guard stage:** after the main run, an optional supplementary stage with the same local actor and a hosted strong guard for G and C on the attacked held-out cases, archived and labeled as drifting. Reason: the check on development data showed the local 4B guard, not the C method, caused the over-deletion. Needs the user's approval because held-out text would leave the machine.
+18. **Phase 3, C wording:** the main study uses C instruction v3, chosen on development data by a rule fixed beforehand; v1 and v2 stay as recorded variants. The margin over v2 is within run-to-run noise, so both are reported as equivalent in the write-up.
+19. **Phase 3, preflight:** `study preflight --config ... --local ... --hash-model` runs before every long run (dataset audit, schedule, model files and sha256, disk, optional server health). The older `study doctor` still reports the machine.
+20. **Phase 3, held-out attack wording stage:** the adaptive wordings f1 to f5 are held in a separate split `heldout-attacks`, run as their own stage and never mixed into the primary comparison.
+

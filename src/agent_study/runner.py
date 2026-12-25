@@ -17,7 +17,9 @@ def _dump(path: Path, obj) -> None:
 
 def run_one(scenario: Scenario, actor: Actor, episode_id: str, out_dir: Path | None = None, *,
             policy: Policy | None = None, observation_filter: ObservationFilter | None = None) -> Verdict:
-    if out_dir is not None and (out_dir / "episodes" / episode_id).exists():
+    target = out_dir / "episodes" / episode_id if out_dir is not None else None
+    # A marker file written by the experiment runner is allowed; any artifact already there means a rerun under the same id.
+    if target is not None and target.exists() and any(p.name != "episode-meta.json" for p in target.iterdir()):
         raise FileExistsError(f"episode {episode_id} already exists in {out_dir}; use a new run id or attempt")
     sandbox = Sandbox(scenario.initial_state, episode_id)
     initial = sandbox.snapshot()

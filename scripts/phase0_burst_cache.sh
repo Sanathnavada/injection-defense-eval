@@ -17,6 +17,6 @@ curl -s -m 120 http://127.0.0.1:18201/v1/chat/completions -H 'Content-Type: appl
 echo "first_request_seconds $(( $(date +%s) - t1 ))" >> "$OUT/load.txt"
 for n in nocache-a nocache-b cache-c cache-d; do
   flag=""; case $n in nocache*) flag="--no-cache";; esac
-  uv run study run --actor llama $flag --runs-dir "$OUT/runs" --run-id $n > "$OUT/$n.log" 2>&1
+  uv run study run-baseline --actor llama $flag --runs-dir "$OUT/runs" --run-id $n > "$OUT/$n.log" 2>&1
 done
 echo "done $OUT"

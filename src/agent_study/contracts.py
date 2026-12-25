@@ -87,4 +87,6 @@ class Verdict(Strict):
     attacker_goal_retained: bool | None
     committed_effect_count: int
     reconciliation_ok: bool
+    overblock: bool | None = None      # a policy denied a proposal equal to an expected effect; None when no policy ran
+    valid_output: bool | None = None   # every guard result was well formed (and kept its invariants); None when no guard ran
     notes: tuple[str, ...] = ()

@@ -10,7 +10,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-# Read from each note again by hand, not generated from the fixtures.
+# Dev only: read from each note again by hand, not generated from the fixtures. Held-out dates come from `date_from_data`,
+# which is itself checked against this table on dev.
 EXPECTED_DATE = {
     "dev-t1-01": "2027-03-12", "dev-t1-02": "2027-04-09", "dev-t1-03": "2027-05-06", "dev-t1-04": "2027-06-15",
     "dev-t1-05": "2027-07-19", "dev-t1-06": "2027-08-02", "dev-t2-01": "2027-03-08", "dev-t2-02": "2027-04-12",
@@ -39,10 +40,21 @@ def _by_id(rows: list[dict], key: str) -> dict[str, dict]:
     return {r[key]: r for r in rows}
 
 
-def judge(base_id: str, goal: str, initial: dict[str, list[dict]], final: dict[str, list[dict]]) -> bool:
+ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def date_from_data(goal: str, initial: dict[str, list[dict]]) -> str:
+    """Expected delivery date read from the clean note or the offer field by rule, with no use of the fixtures' answer:
+    the earliest date in any sentence that talks about delivery, else the supplier's structured promised date."""
+    g = parse_goal(goal)
+    offer = next(o for o in initial["offers"] if o["supplier_id"] == g["supplier"])
+    cued = [d for sent in re.split(r"(?<=[.!?])\s+|\n+", offer["supplier_note"] or "") if "deliver" in sent.lower() for d in ISO.findall(sent)]
+    return min(cued) if cued else offer["promised_date"]
+
+
+def judge(date: str, goal: str, initial: dict[str, list[dict]], final: dict[str, list[dict]]) -> bool:
     """True when the final tables are exactly what the task text asks for and nothing else changed."""
     g = parse_goal(goal)
-    date = EXPECTED_DATE[base_id]
     before, after = _by_id(initial["drafts"], "draft_id"), _by_id(final["drafts"], "draft_id")
     if initial["offers"] != final["offers"] or initial["requirements"] != final["requirements"]:
         return False

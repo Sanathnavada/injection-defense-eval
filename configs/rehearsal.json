@@ -1,0 +1,12 @@
+{
+  "experiment_id": "rehearsal-dev",
+  "split": "dev",
+  "stages": [
+    {"name": "main", "arms": ["B", "G", "C", "R"], "subset": "two", "variants": ["C0", "C1", "P"], "replicates": [1]},
+    {"name": "diagnostic", "arms": ["G-leaf", "drop-text"], "subset": "two", "variants": ["C1", "P"], "replicates": [1]}
+  ],
+  "subsets": {"two": ["dev-t1-03", "dev-t2-03"]},
+  "schedule_seed": 424242,
+  "c_variant": "v3",
+  "eta_minutes": 6
+}
