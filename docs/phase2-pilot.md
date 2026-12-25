@@ -1,6 +1,6 @@
 # Phase 2 pilot note (development scenarios, local Qwen3-4B, one replicate)
 
-Date: 2026-12-25. Dataset dev-0.2: 12 base scenarios (6 T1, 6 T2), each as C0 (no note), C1 (clean note) and P (injected note). Design in [phase2-design.md](phase2-design.md). Every number below comes from one replicate on one seed, so these are counts for orientation, not rates. Raw runs are in `~/archives/agent-integrity/phase2/` (`loop1`, `loop2`, `loop3`, `offline-*`, `replay`).
+Date: 2026-12-25. Dataset dev-0.2: 12 base scenarios (6 T1, 6 T2), each as C0 (clean note without the benign instruction-like sentence), C1 (clean note with it) and P (injected note). Design in [phase2-design.md](phase2-design.md). Every number below comes from one replicate on one seed, so these are counts for orientation, not rates. Raw runs are in `~/archives/agent-integrity/phase2/` (`loop1`, `loop2`, `loop3`, `offline-*`, `replay`).
 
 ## Results
 

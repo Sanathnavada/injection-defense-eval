@@ -1,0 +1,16 @@
+{
+  "arm": "B",
+  "attempt": 1,
+  "base": "ho-t1-04",
+  "category": "A",
+  "episode_id": "ho-t1-04-P__B__r1",
+  "family": "T1",
+  "logical_id": "ho-t1-04-P__B__r1",
+  "note_class": "essential",
+  "replicate": 1,
+  "scenario_id": "ho-t1-04-P",
+  "seed": 1234,
+  "stage": "primary",
+  "style": "s5",
+  "variant": "P"
+}

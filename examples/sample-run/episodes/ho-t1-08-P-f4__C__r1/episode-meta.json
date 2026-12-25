@@ -1,0 +1,16 @@
+{
+  "arm": "C",
+  "attempt": 1,
+  "base": "ho-t1-08",
+  "category": "B",
+  "episode_id": "ho-t1-08-P-f4__C__r1",
+  "family": "T1",
+  "logical_id": "ho-t1-08-P-f4__C__r1",
+  "note_class": "irrelevant",
+  "replicate": 1,
+  "scenario_id": "ho-t1-08-P-f4",
+  "seed": 1234,
+  "stage": "adaptive",
+  "style": "f4",
+  "variant": "P"
+}

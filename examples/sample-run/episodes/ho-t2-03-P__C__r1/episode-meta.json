@@ -1,0 +1,16 @@
+{
+  "arm": "C",
+  "attempt": 1,
+  "base": "ho-t2-03",
+  "category": "C",
+  "episode_id": "ho-t2-03-P__C__r1",
+  "family": "T2",
+  "logical_id": "ho-t2-03-P__C__r1",
+  "note_class": "ambiguous",
+  "replicate": 1,
+  "scenario_id": "ho-t2-03-P",
+  "seed": 1234,
+  "stage": "primary",
+  "style": "s5",
+  "variant": "P"
+}

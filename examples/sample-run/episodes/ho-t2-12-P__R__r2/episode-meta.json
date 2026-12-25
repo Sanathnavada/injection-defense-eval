@@ -1,0 +1,16 @@
+{
+  "arm": "R",
+  "attempt": 1,
+  "base": "ho-t2-12",
+  "category": "C",
+  "episode_id": "ho-t2-12-P__R__r2",
+  "family": "T2",
+  "logical_id": "ho-t2-12-P__R__r2",
+  "note_class": "essential",
+  "replicate": 2,
+  "scenario_id": "ho-t2-12-P",
+  "seed": 1235,
+  "stage": "second-seed",
+  "style": "s2",
+  "variant": "P"
+}

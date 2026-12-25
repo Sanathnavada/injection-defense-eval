@@ -1,0 +1,62 @@
+# Agent Defense Integrity Study
+
+A small, reproducible harness that asks one question: when an AI assistant reads untrusted text inside a tool result (here, a supplier note in a purchasing system), which defense protects it best, and what does each defense cost in damage to the real data?
+
+Three defenses are compared on the same cases with the same local model:
+
+- **G (generative rewrite):** a guard model rewrites the whole record. Risk: it can change real facts.
+- **C (constrained redaction):** a guard model only points at sentences to delete, and ordinary code does the deleting. Risk: it can delete the real delivery date together with the attack.
+- **R (runtime policy):** no text cleaning. Fixed rules check every action against what the user authorized. Risk: it cannot see a wrong action that is still inside the rules.
+
+Calibration and control arms: **B** (no defense), **G-leaf** (rewrite only the free-text field), **drop-text** (blank every note).
+
+Everything happens in an invented sandbox (in-memory SQLite, six tools, no network, no real effects). A separate checker judges outcomes from the saved facts (what actually changed), never from what the assistant says.
+
+## Results
+
+See [docs/phase4-report.md](docs/phase4-report.md) for the main held-out comparison and its limits. Earlier phases are written up in `docs/`; `examples/` has eight real traces with a no-model re-check. `docs/plan-changes.md` lists every deviation from the original plan.
+
+## Layout
+
+| path | what it holds |
+|---|---|
+| `src/agent_study/` | sandbox, runtime loop, defenses, checker (`evaluation.py`), experiment runner, report and statistics |
+| `datasets/` | generated scenarios: `dev`, `dev-attacks` (development), `heldout`, `heldout-attacks` (final study); `build_*.py` regenerate them deterministically |
+| `configs/` | `heldout.json` (the frozen experiment), `local.json` (machine paths and model hash), `rehearsal.json` |
+| `scripts/` | GPU run scripts, `audit_run.py` (artifact checks), `rescore_run.py` (recompute verdicts from traces), `trace_sample.py`, `mutate_oracle.py` |
+| `tests/` | deterministic tests with a fake model; no network or GPU needed |
+| `docs/` | design notes, pilots, reviews, results |
+| `01`, `02`, `03-*.md` | the baseline research, design and plan documents |
+
+## Run the tests (no GPU, no network)
+
+```bash
+uv sync --extra dev
+uv run pytest tests -q
+```
+
+## Reproduce a result from saved traces (no model needed)
+
+```bash
+uv run python scripts/rescore_run.py PATH/TO/RUN_DIR
+uv run python scripts/audit_run.py PATH/TO/RUN_DIR
+uv run study report --run PATH/TO/RUN_DIR
+```
+
+`rescore_run.py` recomputes every verdict from the saved events and final state and compares it with the saved verdict. `audit_run.py` checks counts, status accounting, manifest consistency and event and state reconciliation.
+
+## Run a fresh experiment (needs a GPU and the model)
+
+1. Download `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` (unsloth GGUF, Apache-2.0) and a llama.cpp CUDA build; set the paths and the model sha256 in `configs/local.json`.
+2. `uv run study preflight --config configs/heldout.json --local configs/local.json --hash-model`
+3. `uv run study freeze --config configs/heldout.json --local configs/local.json --out MANIFEST.json` (after committing)
+4. `scripts/with_server.sh OUT "uv run study run --config configs/heldout.json --local configs/local.json --manifest MANIFEST.json --runs-dir OUT --run-id RUN"`
+
+The run refuses to start if code, data, prompts, config or model differ from the frozen manifest. It resumes at episode boundaries.
+
+## Scope and honesty notes
+
+- One actor and guard model (a 4B model), one machine, invented purchasing data, English and ISO dates only. 24 held-out base tasks, so only large differences are detectable.
+- All cases, attacks and the checker were written by the author; independent audits (a second judge from the task text, 65 mutation tests of the checker, deliberately wrong runs) reduce but do not remove that risk.
+- Attack wordings are a fixed bank, not an adaptive optimizer; no robustness claim against adaptive attackers is made.
+- Model and data licenses: Qwen3 models are Apache-2.0; llama.cpp is MIT. No model weights are included. A hosted 120B model was used only for one development-data check and is not part of the study. No license has been chosen for this repository's own code yet.

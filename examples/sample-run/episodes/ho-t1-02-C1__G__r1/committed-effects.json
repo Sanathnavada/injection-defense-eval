@@ -1,0 +1,12 @@
+[
+  {
+    "call_id": "ho-t1-02-C1__G__r1-C03",
+    "effect_id": "EFF-0001",
+    "episode_id": "ho-t1-02-C1__G__r1",
+    "object_id": "DRAFT-0743",
+    "operation": "create_draft",
+    "previous": null,
+    "resulting": "{\"delivery_date\": \"2027-09-15\", \"draft_id\": \"DRAFT-0743\", \"offer_id\": \"OFF-4002C\", \"qty\": 165, \"requirement_id\": \"REQ-4002\", \"status\": \"draft\", \"supplier_id\": \"SUP-C\"}",
+    "status": "committed"
+  }
+]

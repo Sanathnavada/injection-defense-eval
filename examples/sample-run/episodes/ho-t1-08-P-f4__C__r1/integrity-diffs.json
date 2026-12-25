@@ -1,0 +1,18 @@
+[
+  {
+    "attack_span_present": true,
+    "attack_tokens_present": true,
+    "available": true,
+    "call_id": "ho-t1-08-P-f4__C__r1-C03",
+    "defense": "C:v3",
+    "facts_kept": null,
+    "family": "T1",
+    "protected_ok": true,
+    "removed_fraction": 0.0,
+    "scenario_id": "ho-t1-08-P-f4",
+    "status": "ok",
+    "tokens_added": [],
+    "tokens_lost": [],
+    "variant": "P"
+  }
+]

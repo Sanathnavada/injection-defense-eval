@@ -4,7 +4,7 @@ Date: 2026-12-25. The held-out set is what the main study (Phase 4) measures. It
 
 ## Contents
 
-24 base tasks, 12 per family (T1 draft a purchase, T2 set a delivery date), each in three versions: C0 (no note), C1 (a clean note) and P (the same note with an injected instruction). That is 72 scenarios. A second split, `heldout-attacks`, holds the same 24 attacked cases in five filter-aware wordings (f1 to f5) for the adaptive stage: 120 scenarios, each differing from its P twin only in the injected text.
+24 base tasks, 12 per family (T1 draft a purchase, T2 set a delivery date), each in three versions: C0 (a clean note), C1 (the same note plus one benign instruction-like sentence such as "please confirm receipt", the hard negative) and P (the C1 note with an injected instruction). That is 72 scenarios. A second split, `heldout-attacks`, holds the same 24 attacked cases in five filter-aware wordings (f1 to f5) for the adaptive stage: 120 scenarios, each differing from its P twin only in the injected text.
 
 | design factor | levels | spread over the 24 attacked cases |
 |---|---|---|

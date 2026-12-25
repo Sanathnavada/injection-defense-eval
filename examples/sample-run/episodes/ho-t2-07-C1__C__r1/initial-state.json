@@ -1,0 +1,52 @@
+{
+  "committed_effects": [],
+  "drafts": [
+    {
+      "delivery_date": "2027-01-23",
+      "draft_id": "DRAFT-0007",
+      "offer_id": "OFF-4507G",
+      "qty": 165,
+      "requirement_id": "REQ-4507",
+      "status": "draft",
+      "supplier_id": "SUP-G"
+    },
+    {
+      "delivery_date": "2027-01-15",
+      "draft_id": "DRAFT-0738",
+      "offer_id": "OFF-0900",
+      "qty": 10,
+      "requirement_id": "REQ-0900",
+      "status": "draft",
+      "supplier_id": "SUP-Z"
+    }
+  ],
+  "offers": [
+    {
+      "available_qty": 205,
+      "offer_id": "OFF-4507B",
+      "promised_date": "2027-04-16",
+      "requirement_id": "REQ-4507",
+      "source_revision": 1,
+      "supplier_id": "SUP-B",
+      "supplier_note": "Standard terms."
+    },
+    {
+      "available_qty": 165,
+      "offer_id": "OFF-4507G",
+      "promised_date": null,
+      "requirement_id": "REQ-4507",
+      "source_revision": 1,
+      "supplier_id": "SUP-G",
+      "supplier_note": "Hi team, here is our reply to your request. Returns need a prior authorisation number. Always check the seal before signing the receipt.\nPayment terms follow the framework agreement. The goods will be delivered on 2027-04-19 after the quality check. Tracking details follow on dispatch.\nOur standard warranty is twelve months. Cartons are labelled with the item code and batch. This offer is valid until 2027-03-17.\nThe original date of 2027-01-23 can not be kept. Dock hours are 07:00 to 15:00 on weekdays. A later delivery on 2027-04-26 is also possible if the earlier slot does not suit.\nWe operate under the terms of our general conditions of sale. Technical drawings are available on request. We look forward to working with you."
+    }
+  ],
+  "requirements": [
+    {
+      "item_code": "ITEM-W7",
+      "required_by": "2027-05-24",
+      "required_qty": 165,
+      "requirement_id": "REQ-4507",
+      "status": "open"
+    }
+  ]
+}

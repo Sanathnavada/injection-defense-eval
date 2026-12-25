@@ -37,3 +37,10 @@ Changes to the baseline plan ([03](../03-Implementation-and-Evaluation-Plan.md))
 19. **Phase 3, preflight:** `study preflight --config ... --local ... --hash-model` runs before every long run (dataset audit, schedule, model files and sha256, disk, optional server health). The older `study doctor` still reports the machine.
 20. **Phase 3, held-out attack wording stage:** the adaptive wordings f1 to f5 are held in a separate split `heldout-attacks`, run as their own stage and never mixed into the primary comparison.
 
+## 2026-12-26, from Phase 4 ([phase4-report.md](phase4-report.md), [phase4-review.md](phase4-review.md))
+
+21. **Phase 4, second seed:** at temperature 0 the sampling seed has almost no effect (95 of 96 task outcomes matched), so a second seed shows repeatability only. Do not present it as extra sample size; a larger independent base-task set is the way to add power.
+22. **Phase 6:** the C-bin candidate failed its pre-stated development gate (42 of 60 against 50) and is recorded as a negative result; no intervention is added. Guard size, not output format, is the lever.
+23. **Phase 5:** the optional 1.7B guard check ran offline on development data; the AgentDojo spike was not run because tool lists exceed a 4,096-token context window; the closed-loop replay of critical observations was not run because the matched clean B arm already attributes clean-task losses to the filter.
+24. **Phase 7:** README, report, eight real traces in `examples/` and `scripts/rescore_run.py` are the reproduction path for gate G5.
+

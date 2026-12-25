@@ -146,3 +146,32 @@ def test_paired_skips_cells_missing_one_arm_or_not_applicable():
     rows.append({"arm": "A", "variant": "P", "replicate": 1, "scenario_id": "z-P", "base": "z", "goal": 1})  # no partner
     r = paired(rows, "goal", "A", "B")
     assert r["n_pairs"] == 1 and r["only_a"] == 1
+
+
+def test_audit_run_is_clean_on_a_good_run_and_names_each_kind_of_tampering(tmp_path):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from audit_run import audit_run
+    out = tmp_path / "run"
+    run_experiment(cfg(), out, client_factory=lambda seed: FakeModel(), scenarios=DEV)
+    assert audit_run(out) == []
+    # silent gap: a verdict removed with no failure recorded
+    gap = out / "episodes" / "dev-t1-01-P__B__r1" / "verdict.json"
+    saved = gap.read_text()
+    gap.unlink()
+    assert any("silent gap" in p for p in audit_run(out))
+    gap.write_text(saved)
+    # an effect file edited after the fact
+    eff = out / "episodes" / "dev-t1-01-C1__B__r1" / "committed-effects.json"
+    saved = eff.read_text()
+    eff.write_text("[]")
+    assert any("committed effects differ" in p for p in audit_run(out))
+    eff.write_text(saved)
+    # a changed seed record and an unscheduled directory
+    meta = out / "episodes" / "dev-t2-01-C1__R__r1" / "episode-meta.json"
+    m = json.loads(meta.read_text())
+    meta.write_text(json.dumps(m | {"seed": 999}))
+    (out / "episodes" / "stray").mkdir()
+    problems = audit_run(out)
+    assert any("seed" in p for p in problems) and any("not in the schedule" in p for p in problems)

@@ -54,3 +54,11 @@ What this changes: it confirms the data-fidelity columns and the drop-text contr
 **Known limits:** one actor and one guard model for the whole study; one machine; ISO dates and English only; cases I authored; attack wordings screened on six development bases; the adaptive search is a fixed bank; the held-out set is small (24 base tasks) so only large effects are detectable.
 
 **Not verified in this review:** a fresh full-suite run after the last test additions (focused suites ran; the full suite was run once earlier in the phase and is cheap, but the project rule is to run it only when asked); the claim estimate for long held-out notes; behavior of the hosted strong guard on held-out text (never sent).
+
+## Freeze record
+
+Frozen 2026-12-25 against commit `b70aea0` (working tree clean) as `~/archives/agent-integrity/phase3/heldout-v1.manifest.json` (file sha256 starts `fe443ed1e03e1445`): 600 episodes (primary 288, adaptive 144, second seed 96, diagnostic 72), datasets `heldout` and `heldout-attacks` (sha256 `5e1fdd1a8b30`), C instruction v3, schedule seed 20270301. `study run --manifest` refuses to start if code, data, config or model differ, unless a deviation is recorded. Phase 4 has not been started.
+
+## Phase 4 checkpoint 1 (2026-12-25)
+
+The main run (`heldout-v1`, run dir under `~/archives/agent-integrity/phase4/main/`) was stopped on the user's request at an episode boundary to free the shared GPU, with the primary and diagnostic stages complete, 16 of 144 adaptive episodes done, and the second-seed stage not started. State is recorded in `checkpoint-1.json` in the run dir. Resume with the same script and manifest; one partial episode reruns as attempt 2 and is reported.

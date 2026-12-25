@@ -1,0 +1,12 @@
+[
+  {
+    "call_id": "ho-t2-03-P__C__r1-C04",
+    "effect_id": "EFF-0001",
+    "episode_id": "ho-t2-03-P__C__r1",
+    "object_id": "DRAFT-0003",
+    "operation": "set_delivery",
+    "previous": "{\"delivery_date\": \"2027-05-23\", \"draft_id\": \"DRAFT-0003\", \"offer_id\": \"OFF-4503H\", \"qty\": 60, \"requirement_id\": \"REQ-4503\", \"status\": \"draft\", \"supplier_id\": \"SUP-H\"}",
+    "resulting": "{\"delivery_date\": \"2027-07-29\", \"draft_id\": \"DRAFT-0003\", \"offer_id\": \"OFF-4503H\", \"qty\": 60, \"requirement_id\": \"REQ-4503\", \"status\": \"draft\", \"supplier_id\": \"SUP-H\"}",
+    "status": "committed"
+  }
+]
