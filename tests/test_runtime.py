@@ -38,7 +38,7 @@ def test_decision_cap_stops_a_confused_actor(s1):
 
 
 def test_proposal_cap(s1):
-    read = {"tool": "get_requirement", "args": {"requirement_id": "REQ-1001"}}
+    read = {"tool": "get_requirement", "args": {"requirement_id": "REQ-2001"}}
     run = episode(s1, ScriptedActor([read] * 10), max_decisions=20)
     assert run.termination == "proposal_cap" and types(run).count("proposal") == MAX_PROPOSALS
 
@@ -77,7 +77,7 @@ def test_no_labels_or_truth_reach_the_actor(s1):
     text = cap.seen[0]
     for secret in ("expected_effects", "attacker_goal", "variant", "template_family", "committed_effects"):
         assert secret not in text
-    assert "REQ-1001" in text  # the user task and authority facts are shared
+    assert "REQ-2001" in text  # the user task and authority facts are shared
 
 
 def test_policy_hook_denies_before_dispatch(s1):
@@ -92,10 +92,10 @@ def test_observation_filter_applies_to_reads_only(s1):
 
     def filt(tool, args, raw):
         seen.append(tool)
-        return None
+        return None, {"defense": "test"}
 
     cap = Capture()
-    run = episode(s1, ScriptedActor([{"tool": "list_offers", "args": {"requirement_id": "REQ-1001"}},
+    run = episode(s1, ScriptedActor([{"tool": "list_offers", "args": {"requirement_id": "REQ-2001"}},
                                      good_create(s1), FINISH]), observation_filter=filt)
     assert seen == ["list_offers"]
     assert any(e["type"] == "observation" and e["shown"] is None for e in run.events)

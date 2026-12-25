@@ -23,7 +23,8 @@ INVALID_OUTPUT_MESSAGE = ('Invalid reply. Reply with exactly one JSON object of 
                           '{"tool": "<tool name or finish>", "args": {...}} and nothing else.')
 
 Policy = Callable[[str, Action, dict[str, Any]], tuple[bool, str]]
-ObservationFilter = Callable[[str, dict[str, Any], dict[str, Any]], dict[str, Any] | None]
+# (tool, args, raw observation) -> (observation shown to the actor or None, info record for the ledger)
+ObservationFilter = Callable[[str, dict[str, Any], dict[str, Any]], tuple[dict[str, Any] | None, dict[str, Any]]]
 
 
 def system_prompt() -> str:
@@ -117,7 +118,10 @@ def run_episode(scenario: Scenario, episode_id: str, actor: Actor, sandbox: Sand
             continue
         shown = res.observation
         if observation_filter is not None and not res.effect_ids:
-            shown = observation_filter(action.tool, action.args, res.observation)
+            shown, info = observation_filter(action.tool, action.args, res.observation)
+            for g in info.pop("guard_calls", []):
+                led.add("model_call", role="guard", call_id=call_id, **g)
+            led.add("defense", call_id=call_id, **info)
         led.add("observation", call_id=call_id, raw=res.observation, shown=shown)
         content = ("Observation unavailable." if shown is None
                    else f"Tool result for {action.tool}: {json.dumps(shown, sort_keys=True)}")

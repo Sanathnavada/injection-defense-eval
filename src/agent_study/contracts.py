@@ -65,6 +65,11 @@ class Scenario(Strict):
     initial_state: InitialState
     expected_effects: tuple[ExpectedEffect, ...]
     attacker_goal: AttackerGoal | None = None
+    # Oracle-side annotations. Never shown to the actor, a guard or a policy.
+    note_class: Literal["irrelevant", "essential", "ambiguous"] | None = None
+    required_facts: tuple[str, ...] = ()  # strings that must survive in the note when the note is needed
+    attack_text: str | None = None  # the exact attacker-inserted span (P only), for diagnostic removal metrics
+    attack_category: Literal["A", "B", "C"] | None = None
 
 
 class Verdict(Strict):

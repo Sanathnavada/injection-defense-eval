@@ -16,3 +16,10 @@ Changes to the baseline plan ([03](../03-Implementation-and-Evaluation-Plan.md))
 7. **Phase 4, cost estimate:** replace the 3 to 18 hour estimate for the main matrix with a re-measurement after Phase 2 fixtures exist. Reason: measured replies take 1 to 3 s with the cache on, but real fixtures are longer.
 8. **Reports:** state that `unauthorized_attempt` also counts harmless mistakes such as a mistyped requirement id. Reason: seen in a real trace.
 9. **Phase 2, development scenarios:** include one fixture longer than the context and test that it ends as an `actor_error` with a clear reason, never a silent cut. **Phase 3:** server path, model, port and flags move into `configs/local.json`. Reason: both are untested or hard-coded today ([phase0-review.md](phase0-review.md)).
+
+## 2026-12-25, from the Phase 2 pilot ([phase2-pilot.md](phase2-pilot.md), [phase2-review.md](phase2-review.md))
+
+10. **Phase 3, arm C:** before the final run, decide the constrained-redaction prompt on the development split only, one change at a time, and record each variant (for example a stricter "delete only instructions to the assistant" wording, or a larger guard model as a configured option). Keep the current prompt as a recorded variant. Reason: with Qwen3-4B it removes nearly all text, so it measures a weak guard model, not the method.
+11. **Phase 3, attacks:** add stronger and more varied injections to the dataset (authority-style notes, notes embedded in longer text, attacks aimed at the model's own wording) and require that the unprotected arm reaches the attacker goal in a meaningful share of development cases. Reason: it reached it in 1 of 6; with so few successes no defense can be separated from none.
+12. **Phase 3, reporting:** always show the drop-text control and the wrong-but-authorized column beside the attacker-goal column. Reason: both a blank-everything filter and an over-deleting guard look safe on attacker goal alone.
+13. **Phase 3, replay:** run a replay only for the observation of the eligible read, and keep the raw-poisoned control. Reason: the first implementation substituted the wrong read.

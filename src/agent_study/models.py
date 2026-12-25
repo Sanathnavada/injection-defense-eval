@@ -86,10 +86,15 @@ class LlamaServerActor:
         self.client = httpx.Client(timeout=timeout_s)
 
     def decide(self, messages: list[dict[str, str]]) -> ActorReply:
-        body: dict[str, Any] = {"model": self.model, "messages": messages, "cache_prompt": self.cache_prompt, **self.params}
+        return self.complete(messages, ACTION_SCHEMA, self.params["max_tokens"])
+
+    def complete(self, messages: list[dict[str, str]], schema: dict[str, Any], max_tokens: int) -> ActorReply:
+        """One chat completion, grammar-constrained to `schema` when constrain is on. Used by actors and guards."""
+        body: dict[str, Any] = {"model": self.model, "messages": messages, "cache_prompt": self.cache_prompt,
+                                **{**self.params, "max_tokens": max_tokens}}
         if self.constrain:
             body["response_format"] = {"type": "json_schema",
-                                       "json_schema": {"name": "action", "strict": True, "schema": ACTION_SCHEMA}}
+                                       "json_schema": {"name": "reply", "strict": True, "schema": schema}}
         t0 = time.perf_counter()
         try:
             r = self.client.post(self.url, json=body)
@@ -102,3 +107,18 @@ class LlamaServerActor:
         return ActorReply(ch["message"].get("content") or "", time.perf_counter() - t0,
                           u.get("prompt_tokens"), u.get("completion_tokens"), ch.get("finish_reason"),
                           meta={"timings": d.get("timings")})
+
+
+class ScriptedClient:
+    """Fake guard client for tests: returns queued texts (or raises the queued error reply)."""
+
+    name = "scripted-client"
+
+    def __init__(self, replies: list[str | ActorReply]):
+        self.replies = list(replies)
+        self.requests: list[dict[str, Any]] = []
+
+    def complete(self, messages: list[dict[str, str]], schema: dict[str, Any], max_tokens: int) -> ActorReply:
+        self.requests.append({"messages": messages, "schema": schema, "max_tokens": max_tokens})
+        r = self.replies.pop(0)
+        return r if isinstance(r, ActorReply) else ActorReply(r)
