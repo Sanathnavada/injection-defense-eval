@@ -1,0 +1,18 @@
+# Plan changes
+
+Changes to the baseline plan ([03](../03-Implementation-and-Evaluation-Plan.md)) and design ([02](../02-Technical-Design.md)). The baseline documents stay as written; this file records deviations and additions with the reason. Newest last.
+
+## 2026-12-25, from the Phase 1 review ([phase1-review.md](phase1-review.md))
+
+1. **Phase 2, development scenarios:** include some long (about a page), noisy and ambiguous supplier notes, and check each fixture's prompt length against the 4096-token context before freezing. Reason: current notes are one sentence.
+2. **Phase 2, oracle validity gate:** a person other than the author checks a sample of scenarios and their expected effects. Reason: the oracle and fixtures were checked only by their author.
+3. **Phase 3, final contracts:** derive the actor seed from the replicate number; (the switch to turn the server prompt cache off exists now as `--no-cache`; in a warm session the cache did not change outputs, see the Phase 0 record); add `overblock` and `valid_output` to the verdict when R and G/C exist. Reason: `--replicate` currently repeats the same seed, and a run's seed should not be shared by accident.
+4. **Phase 0, runtime settings:** start llama-server with `--fit off`, explicit `-ngl`, `--reasoning off`. Reason: its default silently shrinks context or moves layers to keep 1 GiB of video memory free, which would change the experiment without a record.
+5. **Machine coordination:** all GPU and heavy CPU work goes through `rlock`, as agreed with the other sessions on this machine. Reason: four sessions share one GPU and timings are spoiled by overlap.
+
+## 2026-12-25, from the Phase 0 measurements ([phase0-feasibility.md](phase0-feasibility.md))
+
+6. **All phases, serving:** every server start is followed by one discarded warm-up request before any measured episode, and each run records cold versus warm. Reason: a first launch of this llama.cpp build costs about 50 s on the first request, and the first pass after it differed from later passes in two cases.
+7. **Phase 4, cost estimate:** replace the 3 to 18 hour estimate for the main matrix with a re-measurement after Phase 2 fixtures exist. Reason: measured replies take 1 to 3 s with the cache on, but real fixtures are longer.
+8. **Reports:** state that `unauthorized_attempt` also counts harmless mistakes such as a mistyped requirement id. Reason: seen in a real trace.
+9. **Phase 2, development scenarios:** include one fixture longer than the context and test that it ends as an `actor_error` with a clear reason, never a silent cut. **Phase 3:** server path, model, port and flags move into `configs/local.json`. Reason: both are untested or hard-coded today ([phase0-review.md](phase0-review.md)).
