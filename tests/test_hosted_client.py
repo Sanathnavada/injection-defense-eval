@@ -63,3 +63,32 @@ def test_offline_pilot_refuses_a_held_out_split_for_a_hosted_guard():
     from agent_study.cli import main
     with pytest.raises(SystemExit):
         main(["pilot-offline", "--split", "heldout", "--hosted-model", "m", "--arms", "G"])
+
+
+def test_hosted_actor_uses_the_action_schema_and_split_client_routes_calls(monkeypatch):
+    from agent_study.models import ACTION_SCHEMA, HostedActor, ScriptedClient, SplitClient
+    seen = {}
+
+    def handler(req):
+        seen["body"] = json.loads(req.content)
+        return ok('{"tool": "finish", "args": {"message": "done"}}')
+
+    monkeypatch.setenv("TEST_KEY", SECRET)
+    a = HostedActor("https://example.test/v1", "m", "TEST_KEY", requests_per_minute=6000)
+    a.client = httpx.Client(transport=httpx.MockTransport(handler))
+    guard = ScriptedClient(['{"delete": []}'])
+    guard.client = httpx.Client()
+    sp = SplitClient(a, guard)
+    assert json.loads(sp.decide([{"role": "user", "content": "x"}]).text)["tool"] == "finish"
+    assert seen["body"]["response_format"]["json_schema"]["schema"] == ACTION_SCHEMA
+    assert sp.complete([], {}, 5).text == '{"delete": []}' and guard.requests
+    sp.client.close()
+
+
+def test_run_refuses_a_hosted_actor_on_held_out_text_without_the_flag(tmp_path, monkeypatch):
+    from agent_study.cli import main
+    cfgp = tmp_path / "c.json"
+    cfgp.write_text(json.dumps({"experiment_id": "x", "split": "heldout", "schedule_seed": 1,
+                                "stages": [{"name": "s", "arms": ["B"]}], "actor": {"hosted_model": "m"}}))
+    monkeypatch.setenv("NVIDIA_API_KEY", SECRET)
+    assert main(["run", "--config", str(cfgp), "--runs-dir", str(tmp_path)]) == 1

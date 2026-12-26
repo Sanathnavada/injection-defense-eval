@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -212,6 +213,14 @@ def cmd_run(args) -> int:
 
     cfg = load_config(Path(args.config))
     local = load_local(Path(args.local)) if args.local else None
+    if cfg.actor.hosted_model:
+        # a hosted acting model receives every scenario text, so held-out splits need the explicit approval flag
+        if any(not sp.startswith("dev") for sp in (cfg.split, *cfg.extra_splits)) and not args.allow_heldout_to_leave_machine:
+            print("this config sends held-out text to a hosted model; pass --allow-heldout-to-leave-machine only after the user approved exactly that data")
+            return 1
+        if not os.environ.get(cfg.actor.hosted_key_env):
+            print(f"environment variable {cfg.actor.hosted_key_env} is not set")
+            return 1
     scenarios = load_all(cfg)
     current = build_manifest(cfg, local, scenarios)
     deviations = list(args.deviation or [])
@@ -277,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     fz.set_defaults(fn=cmd_freeze)
     rn = sub.add_parser("run"); rn.add_argument("--config", required=True); rn.add_argument("--local"); rn.add_argument("--manifest")
     rn.add_argument("--deviation", action="append"); rn.add_argument("--runs-dir", default="~/archives/agent-integrity/runs"); rn.add_argument("--run-id")
+    rn.add_argument("--allow-heldout-to-leave-machine", action="store_true", help="only after the user approved exactly that data being sent")
     rn.set_defaults(fn=cmd_run)
     rp2 = sub.add_parser("report"); rp2.add_argument("--run", required=True); rp2.set_defaults(fn=cmd_report)
     d = sub.add_parser("doctor"); d.add_argument("--server"); d.set_defaults(fn=cmd_doctor)

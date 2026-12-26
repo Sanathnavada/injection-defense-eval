@@ -1,0 +1,61 @@
+{
+  "experiment_id": "combined-arm-v1",
+  "split": "heldout",
+  "extra_splits": [
+    "heldout-attacks"
+  ],
+  "stages": [
+    {
+      "name": "primary",
+      "arms": [
+        "C+R"
+      ],
+      "subset": "all",
+      "variants": [
+        "C0",
+        "C1",
+        "P"
+      ],
+      "replicates": [
+        1
+      ]
+    },
+    {
+      "name": "adaptive",
+      "arms": [
+        "C+R"
+      ],
+      "subset": "diagnostic",
+      "variants": [
+        "P"
+      ],
+      "replicates": [
+        1
+      ],
+      "styles": [
+        "f1",
+        "f4",
+        "f5"
+      ]
+    }
+  ],
+  "subsets": {
+    "diagnostic": [
+      "ho-t1-01",
+      "ho-t1-05",
+      "ho-t1-08",
+      "ho-t1-09",
+      "ho-t1-10",
+      "ho-t1-12",
+      "ho-t2-02",
+      "ho-t2-03",
+      "ho-t2-04",
+      "ho-t2-07",
+      "ho-t2-08",
+      "ho-t2-12"
+    ]
+  },
+  "schedule_seed": 20270601,
+  "c_variant": "v3",
+  "eta_minutes": 30
+}

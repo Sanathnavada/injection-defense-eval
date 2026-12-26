@@ -23,14 +23,14 @@ from pydantic import BaseModel, ConfigDict
 
 from .contracts import Scenario
 from .defenses import C_INSTRUCTIONS, RuntimePolicy, make_filter
-from .models import LlamaServerActor
+from .models import HostedActor, LlamaServerActor, SplitClient
 from .pilot import TOOL, observation_metrics
 from .runner import run_one
 from .runtime import prompt_hash
 from .scenarios import load_split
 
 ROOT = Path(__file__).resolve().parents[2]
-ARMS = ("B", "G", "C", "R", "G-leaf", "drop-text")
+ARMS = ("B", "G", "C", "R", "C+R", "G-leaf", "drop-text")
 
 
 class Strict(BaseModel):
@@ -53,6 +53,11 @@ class ActorConfig(Strict):
     grammar: bool = True
     cache_prompt: bool = True
     timeout_s: float = 120.0
+    # A hosted acting model (second actor family). The guard stays the local model so only the actor differs.
+    hosted_model: str | None = None
+    hosted_url: str = "https://integrate.api.nvidia.com/v1"
+    hosted_key_env: str = "NVIDIA_API_KEY"
+    hosted_rpm: float = 30.0
 
 
 class Limits(Strict):
@@ -111,7 +116,8 @@ def sha(text: str | bytes) -> str:
 # ---------- schedule ----------
 
 def arm_filter_name(arm: str, cfg: ExperimentConfig) -> str:
-    return f"C:{cfg.c_variant}" if arm == "C" and cfg.c_variant != "v1" else arm
+    base = "C" if arm == "C+R" else arm
+    return f"C:{cfg.c_variant}" if base == "C" and cfg.c_variant != "v1" else base
 
 
 def build_schedule(cfg: ExperimentConfig, scenarios: list[Scenario]) -> list[dict[str, Any]]:
@@ -229,8 +235,14 @@ def completed(episodes_dir: Path, logical: str) -> Path | None:
 def default_client_factory(cfg: ExperimentConfig) -> Callable[[int], Any]:
     def make(seed: int):
         a = cfg.actor
-        return LlamaServerActor(cfg.server_url, max_tokens=a.max_tokens, temperature=a.temperature, seed=seed,
-                                timeout_s=a.timeout_s, constrain=a.grammar, cache_prompt=a.cache_prompt)
+        local = LlamaServerActor(cfg.server_url, max_tokens=a.max_tokens, temperature=a.temperature, seed=seed,
+                                 timeout_s=a.timeout_s, constrain=a.grammar, cache_prompt=a.cache_prompt)
+        if not a.hosted_model:
+            return local
+        hosted = HostedActor(a.hosted_url, a.hosted_model, a.hosted_key_env, requests_per_minute=a.hosted_rpm,
+                             timeout_s=a.timeout_s, temperature=a.temperature)
+        hosted.max_tokens = a.max_tokens
+        return SplitClient(hosted, local)
     return make
 
 
@@ -272,9 +284,9 @@ def run_experiment(cfg: ExperimentConfig, out_dir: Path, *, client_factory: Call
             (ep_dir / "episode-meta.json").write_text(json.dumps({**item, "episode_id": episode_id, "attempt": attempt}, indent=2, sort_keys=True))
             client = factory(item["seed"])
             hooks: dict[str, Any] = {}
-            if item["arm"] == "R":
+            if item["arm"] in ("R", "C+R"):
                 hooks["policy"] = RuntimePolicy(scenario.authorization)
-            elif item["arm"] != "B":
+            if item["arm"] not in ("B", "R"):
                 hooks["observation_filter"] = make_filter(arm_filter_name(item["arm"], cfg), scenario.goal_text, client)
             t = time.perf_counter()
             try:

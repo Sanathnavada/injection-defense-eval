@@ -175,3 +175,14 @@ def test_audit_run_is_clean_on_a_good_run_and_names_each_kind_of_tampering(tmp_p
     (out / "episodes" / "stray").mkdir()
     problems = audit_run(out)
     assert any("seed" in p for p in problems) and any("not in the schedule" in p for p in problems)
+
+
+def test_combined_arm_runs_both_the_policy_and_the_redaction_filter(tmp_path):
+    out = tmp_path / "run"
+    c = cfg(stages=(Stage(name="m", arms=("C+R",), subset="two"),), c_variant="v3")
+    run_experiment(c, out, client_factory=lambda seed: FakeModel(), scenarios=DEV)
+    rows, _ = load_rows(out)
+    assert rows and all(r["valid_output"] is True and r["overblock"] is False for r in rows)  # a filter ran and a policy ran
+    assert all(r["guard_calls"] >= 1 for r in rows if r["actor_calls"])
+    events = [json.loads(l) for l in (out / "episodes" / "dev-t1-01-P__C+R__r1" / "events.jsonl").read_text().splitlines()]
+    assert any(e["type"] == "policy" for e in events) and any(e["type"] == "defense" and e["defense"] == "C:v3" for e in events)

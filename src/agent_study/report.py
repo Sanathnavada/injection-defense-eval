@@ -78,7 +78,7 @@ def aggregate(rows: list[dict[str, Any]], schedule: list[dict[str, Any]]) -> lis
 
 def comparisons(rows: list[dict[str, Any]], arms: list[str]) -> list[dict[str, Any]]:
     out = []
-    pairs = [(a, "B") for a in arms if a != "B"] + [("C", "G"), ("C", "R"), ("C", "drop-text"), ("G-leaf", "G"), ("C", "G-leaf")]
+    pairs = [(a, "B") for a in arms if a != "B"] + [("C", "G"), ("C", "R"), ("C", "drop-text"), ("G-leaf", "G"), ("C", "G-leaf"), ("C+R", "C"), ("C+R", "R")]
     for outcome, variants in KEY_COMPARISONS:
         for a, b in pairs:
             if a in arms and b in arms:
@@ -100,7 +100,7 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
 
 def stage_section(name: str, rows: list[dict[str, Any]], schedule: list[dict[str, Any]]) -> tuple[list[str], list[dict], list[dict]]:
     agg = aggregate(rows, schedule)
-    arms = sorted({i["arm"] for i in schedule}, key=["B", "G", "C", "R", "G-leaf", "drop-text"].index)
+    arms = sorted({i["arm"] for i in schedule}, key=["B", "G", "C", "R", "C+R", "G-leaf", "drop-text"].index)
     comp = comparisons(rows, arms)
     L = [f"## Stage: {name}", "", "### Outcomes by arm and variant (all families)", "",
          "Counts are episodes with the outcome over episodes where it applies. A bracketed `k..m` is the possible count when some episodes are missing: k observed, m if every missing episode had the outcome.", "",

@@ -135,6 +135,7 @@ class HostedGuardClient:
         self.name = f"hosted:{model}"
         self.model, self.url = model, base_url.rstrip("/") + "/chat/completions"
         self.retries, self.temperature, self.thinking_off, self.json_schema = retries, temperature, thinking_off, json_schema
+        self.max_tokens = 256
         self.min_gap = 60.0 / requests_per_minute
         self._last = 0.0
         self._headers = {"Authorization": f"Bearer {key}"}
@@ -168,6 +169,41 @@ class HostedGuardClient:
             return ActorReply(ch["message"].get("content") or "", time.perf_counter() - t0, u.get("prompt_tokens"),
                               u.get("completion_tokens"), ch.get("finish_reason"), meta={"model": d.get("model")})
         return ActorReply("", time.perf_counter() - t0, error="retries exhausted")
+
+
+class HostedActor(HostedGuardClient):
+    """The acting model served by a hosted service (a second actor family). Same JSON action schema as the local actor."""
+
+    def decide(self, messages: list[dict[str, str]]) -> ActorReply:
+        return self.complete(messages, ACTION_SCHEMA, self.max_tokens)
+
+
+class _CloseBoth:
+    def __init__(self, *clients):
+        self.clients = clients
+
+    def close(self) -> None:
+        for c in self.clients:
+            c.close()
+
+
+class SplitClient:
+    """One object for the runner: decisions go to `actor`, guard calls and warm-up go to `guard` (for example a hosted actor
+    with the study's local guard model, so only the actor differs between runs)."""
+
+    def __init__(self, actor, guard):
+        self.actor, self.guard = actor, guard
+        self.name = f"{actor.name}+{getattr(guard, 'name', 'guard')}"
+        self.client = _CloseBoth(actor.client, guard.client)
+
+    def decide(self, messages):
+        return self.actor.decide(messages)
+
+    def complete(self, messages, schema, max_tokens):
+        return self.guard.complete(messages, schema, max_tokens)
+
+    def warmup(self) -> float:
+        return self.guard.warmup() if hasattr(self.guard, "warmup") else 0.0
 
 
 class ScriptedClient:

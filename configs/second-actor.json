@@ -1,0 +1,33 @@
+{
+  "experiment_id": "second-actor-v1",
+  "split": "heldout",
+  "stages": [
+    {
+      "name": "primary",
+      "arms": [
+        "B",
+        "G",
+        "C",
+        "R"
+      ],
+      "subset": "all",
+      "variants": [
+        "C0",
+        "C1",
+        "P"
+      ],
+      "replicates": [
+        1
+      ]
+    }
+  ],
+  "schedule_seed": 20270501,
+  "c_variant": "v3",
+  "eta_minutes": 75,
+  "actor": {
+    "hosted_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "hosted_rpm": 30.0,
+    "max_tokens": 256,
+    "timeout_s": 120.0
+  }
+}
