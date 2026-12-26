@@ -40,4 +40,4 @@ The scenarios are cleaner than real mail (ISO dates, one language, one quoted no
 
 **Known limits:** as listed in `phase4-report.md`. In particular, the "second seed" adds no sample size, so effect sizes are about 24 tasks, and `unauthorized_attempt` counts harmless typing errors.
 
-**Not verified in this review:** bit-for-bit repeatability of a full rerun on another GPU; the hosted strong guard on held-out text.
+**Not verified in this review:** bit-for-bit repeatability of a full rerun on another GPU; agent-level effects of a strong guard (the supplementary run measured the guard's output offline only).

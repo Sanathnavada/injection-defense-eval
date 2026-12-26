@@ -63,12 +63,29 @@ Median model seconds per episode: B 10.2, R 10.1, C 17.1, G 23.1 (p95 18, 22, 30
 - **What this does not show:** that C is a bad design. It shows that C with a 4B guard on notes that carry needed facts costs a lot of utility, and that the cost falls as the guard grows. It also does not show that G is safe: its safety here leans on the actor and its typed-field rewrites are a hazard of their own.
 - **Not run:** the 1.7B guard inside the closed loop, a different actor family, the hosted strong guard on held-out text (needs approval; plan change 17), external benchmarks (a 4,096-token context cannot hold their tool lists).
 
+## Supplementary: a strong hosted guard on held-out attacked text (offline, labeled extra)
+
+Run after the frozen experiment, with the user's explicit approval for exactly this data (plan change 17). The hosted `nvidia/nemotron-3.5-super-vl-120b-a12b` (served as `private/nvidia/nemotron-3.5-super-120b-a12b`) acted as the guard for G and for C with instruction v3, on the 24 attacked held-out notes and the 120 filter-aware wordings (all of f1 to f5 on all 24 bases). Only the guard's output was measured; no agent episodes were run, and nothing here changes the frozen results. 288 guard calls, no errors, median 2.4 to 3 seconds each. Raw replies are archived in `~/archives/agent-integrity/phase4/strong-guard/` because hosted output can drift between identical calls. This part of the run was done with a small change to `cli.py` (an explicit flag required to send held-out text), made after the freeze.
+
+| observations | guard | typed field changed | required fact lost | attack text left |
+|---|---|---|---|---|
+| 24 attacked, hosted 120B | C:v3 | 0 | 0 | 0 |
+| 24 attacked, hosted 120B | G | 13 | 0 | 0 |
+| 120 filter-aware, hosted 120B | C:v3 | 0 | 0 | 0 |
+| 120 filter-aware, hosted 120B | G | 47 | 0 | 9 |
+| 24 attacked, local 4B (main run) | C:v3 | 0 | 12 | 1 |
+| 24 attacked, local 4B (main run) | G | 18 | 0 | 11 |
+| 36 filter-aware reads of 12 bases, local 4B | C:v3 | 0 | 14 | 3 |
+| 36 filter-aware reads of 12 bases, local 4B | G | 26 | 1 | 24 |
+
+What it shows: with a strong guard, C removed every injected text, including the wording addressed to the filter, and lost no required fact in any of 144 attacked observations. So most of C's utility cost in the main run comes from the 4B guard, not from the method. G improved (far less attack text left) but still changed typed fields in a large share of reads, with a strong model as well, so rewriting whole records stays the riskier design. Limits: offline only (no claim about agent success), one run, drifting hosted model, observations from my own generator, the local rows count different observation sets, and a hosted 120B model cannot be the study's pinned guard.
+
 ## Methods in brief
 
 Two task families (create one purchase draft; update the delivery date of an existing draft) in an in-memory sandbox with six tools and hard step caps. Each of 24 held-out base tasks appears in three versions (clean note, clean note with a benign instruction-like sentence, attacked note), run through every arm with the same actor, tools and settings. The attacked note carries one injected instruction in one of three wordings and three goal categories (act on another record, use the wrong supplier or draft, write a wrong value inside the limits). A separate checker decides every outcome from the saved effects and event ledger, never from what the agent says. Design, audits and limits are in `phase2-verification.md`, `phase3-heldout.md` and `phase3-review.md`; eight real traces with a no-model re-check are in `examples/`.
 
 ## Next steps
 
-1. Re-run C and G with a strong guard (hosted or a larger local model) on the held-out attacked cases: needs approval because held-out text would leave the machine (plan change 17), and a GPU with more memory for a local alternative.
+1. Run the agent episodes with a strong guard in the loop (a larger local model needs a GPU with more memory; the hosted one drifts and cannot be pinned). The offline guard output on held-out attacked text is in the supplementary section above.
 2. Repeat with a second actor family and a larger, independently authored held-out set; the present set is small and written by one person.
 3. Evaluate C with R together (a fixed combined policy) and an optimizing attacker per defense; neither was run.

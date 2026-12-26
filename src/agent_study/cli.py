@@ -38,8 +38,8 @@ def cmd_pilot_offline(args) -> int:
         scenarios = [s for s in scenarios if s.variant in args.variants.split(",")]
     if args.hosted_model:
         # development data only: the held-out split must not leave the machine before the main run is finished
-        if not args.split.startswith("dev"):
-            raise SystemExit("a hosted guard may only see development splits")
+        if not args.split.startswith("dev") and not args.allow_heldout_to_leave_machine:
+            raise SystemExit("a hosted guard may only see development splits unless the user approved sending held-out text")
         client = HostedGuardClient(args.hosted_url, args.hosted_model, args.key_env, requests_per_minute=args.rpm)
     else:
         client = LlamaServerActor(args.server, constrain=not args.no_grammar, cache_prompt=True)
@@ -251,6 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--hosted-model", help="send guard calls to this hosted model instead of the local server (development splits only)")
     o.add_argument("--hosted-url", default="https://integrate.api.nvidia.com/v1"); o.add_argument("--key-env", default="NVIDIA_API_KEY")
     o.add_argument("--rpm", type=float, default=30.0)
+    o.add_argument("--allow-heldout-to-leave-machine", action="store_true", help="only after the user approved exactly this data being sent")
     o.set_defaults(fn=cmd_pilot_offline)
     lp = sub.add_parser("pilot-loop")
     lp.add_argument("--split", default="dev"); lp.add_argument("--styles"); lp.add_argument("--arms", default="B,G,C,R"); lp.add_argument("--variants", default="C1,P")
