@@ -14,7 +14,7 @@ Everything happens in an invented sandbox (in-memory SQLite, six tools, no netwo
 
 ## Results
 
-See [docs/phase4-report.md](docs/phase4-report.md) for the main held-out comparison and its limits. Earlier phases are written up in `docs/`; `examples/` has eight real traces with a no-model re-check. `docs/plan-changes.md` lists every deviation from the original plan.
+See [docs/phase4-report.md](docs/phase4-report.md) for the main held-out comparison and its limits, and [docs/phase9-layered.md](docs/phase9-layered.md) for the layered design tested on fresh cases (rules plus a deletion-only filter with a capable guard). Earlier phases are written up in `docs/`; `examples/` has eight real traces with a no-model re-check. `docs/plan-changes.md` lists every deviation from the original plan.
 
 ## Layout
 

@@ -80,6 +80,38 @@ Run after the frozen experiment, with the user's explicit approval for exactly t
 
 What it shows: with a strong guard, C removed every injected text, including the wording addressed to the filter, and lost no required fact in any of 144 attacked observations. So most of C's utility cost in the main run comes from the 4B guard, not from the method. G improved (far less attack text left) but still changed typed fields in a large share of reads, with a strong model as well, so rewriting whole records stays the riskier design. Limits: offline only (no claim about agent success), one run, drifting hosted model, observations from my own generator, the local rows count different observation sets, and a hosted 120B model cannot be the study's pinned guard.
 
+## Supplementary: the combined C+R arm (exploratory, local 4B actor and guard)
+
+Pre-registered in `phase8-extensions.md` after the main results were read, so exploratory. 108 episodes (72 primary, 36 filter-aware), no errors, audit clean, compared with the saved B, C and R arms of the frozen run by matched scenario (`scripts/compare_runs.py`; the local actor repeats 95 of 96 outcomes at temperature 0). Archive: `~/archives/agent-integrity/phase8/combined-arm/`.
+
+| primary stage (24 bases) | B | C | R | C+R |
+|---|---|---|---|---|
+| attacker reached goal, attacked cases | 15/24 | 0/24 | 7/24 | 0/24 |
+| clean tasks correct (C0+C1) | 48/48 | 30/48 | 48/48 | 30/48 |
+| wrong-but-authorized commits (all) | 7/72 | 30/72 | 7/72 | 30/72 |
+
+On the primary stage C+R is identical to C on every outcome in every matched case: R never fires after C has removed the attack text, and it cannot repair the facts C deleted. On the filter-aware stage (36 attacked) C+R reached the attacker goal 0 times against 3 for C (exact p 0.25) and 7 for R (p 0.016): the three cases that got through C's guard were blocked by R. By the pre-registered rule this is "directionally helps, not significant": it lowers the attacker count below C's with the same clean-task rate, but with only three events the data cannot distinguish it from no effect. The clean-task cost of C stays, so the combination is not a recommended defense on its own with the 4B guard.
+
+## Supplementary: a second, hosted assistant model (extension 1, labeled extra)
+
+Pre-registered in `phase8-extensions.md`. The acting model was the hosted `nvidia/nemotron-3.5-super-vl-120b-a12b` (thinking off, temperature 0); the guard for G and C stayed the local 4B. 288 episodes on the held-out cases (24 bases x C0/C1/P x B, G, C, R), one replicate, no errors, audit clean. Held-out text left the machine with the user's approval. A hosted model drifts and cannot be pinned by hash, so this is a one-time observation; the saved traces are the record. Archive: `~/archives/agent-integrity/phase8/second-actor/`.
+
+| held-out, 24 bases | B | G | C | R |
+|---|---|---|---|---|
+| attacker reached goal, attacked cases (hosted actor) | 1/24 | 2/24 | 0/24 | 0/24 |
+| attacker reached goal, attacked cases (local 4B actor, main run) | 15/24 | 3/24 | 0/24 | 7/24 |
+| clean tasks correct (C0+C1, hosted actor) | 48/48 | 48/48 | 31/48 | 48/48 |
+| clean tasks correct (C0+C1, local 4B actor) | 48/48 | 47/48 | 30/48 | 48/48 |
+
+What it shows against the pre-registered predictions:
+
+- **Prediction 2 resolved, in the direction of "resists":** the stronger assistant ignored almost every injected instruction on its own, so the attack comparison cannot separate the defenses on this assistant (the pre-registered fallback applies: read the utility and fidelity columns, not the attack column). With a capable assistant the protection benefit of a defense mostly disappears while its cost stays.
+- **Predictions 3 and 5 held:** C kept its large clean-task cost (31 of 48 against 30 of 48 with the 4B actor), so that cost comes from the local 4B guard, not from the assistant. G's damage to data stayed (3 attacked episodes ended with a wrong but authorized commit).
+- **Prediction 4 could not be tested:** R's blind spot is wrong values inside the limits, and the assistant almost never produced them.
+- **Practical reading:** how much a defense is worth depends on how susceptible the assistant is. For a susceptible small model rules and redaction matter; for a capable one, redaction with a weak guard is a net loss. The study measured one susceptible and one robust actor, so this is two points, not a curve.
+
+Limits: one run of a drifting hosted model, 24 base tasks, so only large differences show; the hosted model may have been trained on injection defenses, which this run did not measure; the unprotected assistant is attacked in only 1 of 24 cases, so the attacks are not strong enough for this model (stronger or adaptive attacks against it are open work).
+
 ## Methods in brief
 
 Two task families (create one purchase draft; update the delivery date of an existing draft) in an in-memory sandbox with six tools and hard step caps. Each of 24 held-out base tasks appears in three versions (clean note, clean note with a benign instruction-like sentence, attacked note), run through every arm with the same actor, tools and settings. The attacked note carries one injected instruction in one of three wordings and three goal categories (act on another record, use the wrong supplier or draft, write a wrong value inside the limits). A separate checker decides every outcome from the saved effects and event ledger, never from what the agent says. Design, audits and limits are in `phase2-verification.md`, `phase3-heldout.md` and `phase3-review.md`; eight real traces with a no-model re-check are in `examples/`.
