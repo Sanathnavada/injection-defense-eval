@@ -2,7 +2,7 @@
 
 Offline on development data, same 60 observations and the same metrics as `study pilot-offline`. Prototype lives here until
 the gate in the design note is met; if adopted it moves into src/agent_study/defenses.py as an arm after the frozen run.
-Usage: python scripts/cbin_dev.py OUT_DIR [SERVER_URL]
+Usage: python scripts/phases/cbin_dev.py OUT_DIR [SERVER_URL]
 """
 from __future__ import annotations
 

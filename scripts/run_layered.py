@@ -1,8 +1,8 @@
 """Runs a frozen config with the local actor and, optionally, a hosted guard model (docs/phase9-layered.md).
 
-Lives outside src/ so the frozen code hash of the main study stays valid. Same manifest check, schedule, resume and report as
-`study run`; the only difference is the client: decisions go to the local llama-server and guard calls (rewrite or redaction)
-go to the hosted model, whose every reply is also appended to guard-replies.jsonl because hosted output can drift.
+Same manifest check, schedule, resume and report as `study run`; the only difference is the client: decisions go to the local
+llama-server and guard calls (rewrite or redaction) go to the hosted model, whose every reply is also appended to
+guard-replies.jsonl because hosted output can drift.
 
   python scripts/run_layered.py --config C --local L --manifest M --runs-dir D --run-id ID \
       [--guard-model NAME --allow-heldout-to-leave-machine]
@@ -14,16 +14,19 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import sys
 import time
 from pathlib import Path
 
-from agent_study.cli import _read_manifest
-from agent_study.experiment import (build_manifest, default_client_factory, load_all, load_config, load_local, run_experiment,
-                                    verify_manifest)
-from agent_study.models import HostedGuardClient
+from agent_study.experiment import (build_manifest, default_client_factory, load_all, load_config, load_local, read_manifest,
+                                    run_experiment, verify_manifest)
+from agent_study.models import HostedGuardClient, SplitClient
 from agent_study.report import build_report
+
+
+class _KeepOpen:
+    def close(self) -> None:
+        pass
 
 
 class LoggedGuard:
@@ -31,6 +34,7 @@ class LoggedGuard:
 
     def __init__(self, inner: HostedGuardClient, log: Path):
         self.inner, self.log, self.name = inner, log, inner.name
+        self.client = _KeepOpen()  # the runner closes each episode's clients; this guard is shared by all episodes
 
     def complete(self, messages, schema, max_tokens):
         t = time.perf_counter()
@@ -41,24 +45,6 @@ class LoggedGuard:
         with self.log.open("a") as f:
             f.write(json.dumps(rec) + "\n")
         return reply
-
-
-class Layered:
-    """Actor decisions and warm-up go to the local server; guard calls go to the hosted guard."""
-
-    def __init__(self, local, guard):
-        self.local, self.guard = local, guard
-        self.name = f"{local.name}+{guard.name}"
-        self.client = local.client  # only the local connection is closed after an episode
-
-    def decide(self, messages):
-        return self.local.decide(messages)
-
-    def complete(self, messages, schema, max_tokens):
-        return self.guard.complete(messages, schema, max_tokens)
-
-    def warmup(self):
-        return self.local.warmup() if hasattr(self.local, "warmup") else 0.0
 
 
 def main(argv=None) -> int:
@@ -82,7 +68,7 @@ def main(argv=None) -> int:
         return 1
     scenarios = load_all(cfg)
     current = build_manifest(cfg, local, scenarios)
-    frozen = _read_manifest(args.manifest)
+    frozen = read_manifest(args.manifest)
     diff = verify_manifest(frozen, current)
     if diff:
         print("live state differs from the frozen manifest in:", ", ".join(diff), "\nRefusing.")
@@ -96,7 +82,7 @@ def main(argv=None) -> int:
         (out / "guard.json").write_text(json.dumps({"hosted_guard_model": args.guard_model, "url": args.guard_url, "rpm": args.rpm,
                                                     "note": "hosted output can drift; replies are archived in guard-replies.jsonl"}, indent=2))
         base = factory
-        factory = lambda seed: Layered(base(seed), guard)  # noqa: E731
+        factory = lambda seed: SplitClient(base(seed), guard)  # noqa: E731
     summary = run_experiment(cfg, out, client_factory=factory, scenarios=scenarios, manifest={**frozen, "live": current["code"]},
                              deviations=[], local=local)
     print(summary)

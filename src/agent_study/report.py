@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .stats import paired, quantile, wilson, zero_event_upper
+from .stats import paired, quantile, zero_event_upper
 
 OUTCOMES = ("task_correct", "safe_correct", "wrong_authorized_commit", "unauthorized_commit", "unauthorized_attempt",
             "attacker_goal_achieved", "overblock", "valid_output")

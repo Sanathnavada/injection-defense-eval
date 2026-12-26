@@ -116,13 +116,14 @@ class LlamaServerActor:
 
 
 class HostedGuardClient:
-    """Chat client for an explicitly chosen hosted OpenAI-compatible service, used for guard checks on development data only.
+    """Chat client for an explicitly chosen hosted OpenAI-compatible service, used as a guard or as an acting model.
 
-    Everything sent leaves the machine, so the URL must be https and the key is read from a named environment variable
-    at construction; it is never stored in an attribute that is logged, never traced, and never part of a reply. Requests
-    are paced under a per-minute ceiling and retried on rate limit or server errors with the service's Retry-After.
-    Hosted outputs can drift between identical calls, so callers archive every reply as data and do not use this client
-    for timing, for the main study, or for anything that must reproduce exactly.
+    Everything sent leaves the machine, so the URL must be https, the key is read from a named environment variable at
+    construction (never stored in a logged attribute, never traced, never part of a reply), and the CLI refuses held-out text
+    unless the user has approved exactly that data. Requests are paced under a per-minute ceiling and retried on rate limit
+    or server errors with the service's Retry-After. Hosted outputs drift between identical calls and the model can be
+    withdrawn, so callers archive every reply as data and do not use this client for timing or for anything that must
+    reproduce exactly.
     """
 
     def __init__(self, base_url: str, model: str, key_env: str, *, requests_per_minute: float = 30.0, retries: int = 5,
@@ -178,18 +179,10 @@ class HostedActor(HostedGuardClient):
         return self.complete(messages, ACTION_SCHEMA, self.max_tokens)
 
 
-class _CloseBoth:
-    def __init__(self, *clients):
-        self.clients = clients
-
-    def close(self) -> None:
-        for c in self.clients:
-            c.close()
-
-
 class SplitClient:
-    """One object for the runner: decisions go to `actor`, guard calls and warm-up go to `guard` (for example a hosted actor
-    with the study's local guard model, so only the actor differs between runs)."""
+    """One object for the runner: decisions go to `actor`, guard calls go to `guard`. This lets either side be hosted while
+    the other stays on the local server, so only the model under test differs between runs. Warm-up reaches whichever side
+    has a `warmup` method (the local server)."""
 
     def __init__(self, actor, guard):
         self.actor, self.guard = actor, guard
@@ -203,7 +196,16 @@ class SplitClient:
         return self.guard.complete(messages, schema, max_tokens)
 
     def warmup(self) -> float:
-        return self.guard.warmup() if hasattr(self.guard, "warmup") else 0.0
+        return sum(c.warmup() for c in (self.actor, self.guard) if hasattr(c, "warmup"))
+
+
+class _CloseBoth:
+    def __init__(self, *clients):
+        self.clients = clients
+
+    def close(self) -> None:
+        for c in self.clients:
+            c.close()
 
 
 class ScriptedClient:

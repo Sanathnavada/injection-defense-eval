@@ -21,9 +21,10 @@ See [docs/phase4-report.md](docs/phase4-report.md) for the main held-out compari
 | path | what it holds |
 |---|---|
 | `src/agent_study/` | sandbox, runtime loop, defenses, checker (`evaluation.py`), experiment runner, report and statistics |
-| `datasets/` | generated scenarios: `dev`, `dev-attacks` (development), `heldout`, `heldout-attacks` (final study); `build_*.py` regenerate them deterministically |
-| `configs/` | `heldout.json` (the frozen experiment), `local.json` (machine paths and model hash), `rehearsal.json` |
-| `scripts/` | GPU run scripts, `audit_run.py` (artifact checks), `rescore_run.py` (recompute verdicts from traces), `trace_sample.py`, `mutate_oracle.py` |
+| `datasets/` | generated scenarios: `dev`, `dev-attacks` (development), `heldout`, `heldout-attacks` (final study), `fresh`, `fresh-attacks` (untouched cases for the layered-design test); `build_*.py` regenerate them deterministically |
+| `configs/` | `heldout.json` (the frozen experiment), `local.json` (machine paths and model hash), `rehearsal.json`, and the supplementary experiments (`second-actor`, `combined-arm`, `layered-local`, `layered-hosted`) |
+| `scripts/` | reusable tools: `with_server.sh` and `start_server.sh` (local model server), `run_layered.py` (hosted guard runner), `audit_run.py` (artifact checks), `rescore_run.py` (recompute verdicts from traces), `compare_runs.py`, `trace_sample.py`, `mutate_oracle.py` |
+| `scripts/phases/` | the run scripts of each phase, kept as the record of what produced the archived results |
 | `tests/` | deterministic tests with a fake model; no network or GPU needed |
 | `docs/` | design notes, pilots, reviews, results |
 | `01`, `02`, `03-*.md` | the baseline research, design and plan documents |
@@ -52,7 +53,7 @@ uv run study report --run PATH/TO/RUN_DIR
 3. `uv run study freeze --config configs/heldout.json --local configs/local.json --out MANIFEST.json` (after committing)
 4. `scripts/with_server.sh OUT "uv run study run --config configs/heldout.json --local configs/local.json --manifest MANIFEST.json --runs-dir OUT --run-id RUN"`
 
-The run refuses to start if code, data, prompts, config or model differ from the frozen manifest. It resumes at episode boundaries.
+The run refuses to start if code, data, prompts, config or model differ from the frozen manifest. It resumes at episode boundaries. Each manifest records the commit it was frozen at: the source was tidied after the main study (same behavior, tests unchanged in outcome), so to run against a manifest check out the commit it names, for example `b70aea0` for `heldout-v1`.
 
 ## Scope and honesty notes
 

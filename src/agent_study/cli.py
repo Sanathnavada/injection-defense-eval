@@ -1,10 +1,9 @@
-"""Command line: validate-dataset, doctor, run."""
+"""Command line of the study harness: dataset validation, preflight, pilots, freeze, run and report."""
 from __future__ import annotations
 
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -13,7 +12,9 @@ from .models import HostedGuardClient, LlamaServerActor, ScriptedActor
 from .runner import run_one
 from .scenarios import correct_script, load_split
 
-LOCK = Path.home() / "archives" / "locks" / "timing_run.lock"
+DEFAULT_SERVER = "http://127.0.0.1:18201"
+DEFAULT_RUNS_DIR = "~/archives/agent-integrity/runs"
+HOSTED_URL = "https://integrate.api.nvidia.com/v1"
 
 
 def cmd_validate(args) -> int:
@@ -70,7 +71,7 @@ def cmd_pilot_loop(args) -> int:
 
 
 def cmd_replay(args) -> int:
-    from .loop import PILOT_BASES, PrefixThenLive, recorded_prefix, replay_case, select_critical  # noqa: F401
+    from .loop import PILOT_BASES, recorded_prefix, replay_case, select_critical
 
     offline = [json.loads(l) for l in Path(args.offline).expanduser().joinpath("offline.jsonl").read_text().splitlines()]
     scen = {s.scenario_id: s for s in load_split(args.split)}
@@ -106,20 +107,6 @@ def cmd_replay(args) -> int:
     return 0
 
 
-def cmd_doctor(args) -> int:
-    print("GPU lock:", LOCK.read_text().strip().replace("\n", " | ") if LOCK.exists() else "none")
-    q = "name,driver_version,memory.used,memory.total,utilization.gpu,temperature.gpu"
-    out = subprocess.run(["nvidia-smi", f"--query-gpu={q}", "--format=csv,noheader"], capture_output=True, text=True)
-    print("GPU:", out.stdout.strip() or out.stderr.strip())
-    if args.server:
-        import httpx
-        try:
-            print("server:", httpx.get(args.server.rstrip("/") + "/health", timeout=5).text)
-        except httpx.HTTPError as e:
-            print("server: unreachable", e)
-    return 0
-
-
 def cmd_run_baseline(args) -> int:
     """Phase 0 and 1 smoke run: arm B only, one replicate, no schedule or manifest."""
     scenarios = load_split(args.split)
@@ -139,10 +126,6 @@ def cmd_run_baseline(args) -> int:
     (out / "episode-results.json").write_text(json.dumps(rows, indent=2, sort_keys=True))
     print("results in", out)
     return 0
-
-
-def _read_manifest(path):
-    return json.loads(Path(path).read_text())
 
 
 def cmd_freeze(args) -> int:
@@ -185,19 +168,18 @@ def cmd_preflight(args) -> int:
     check("dataset audit", lambda: ((p := check_dataset(scenarios)) == [], f"{len(scenarios)} scenarios, {len(p)} problems"))
     check("schedule builds", lambda: (len(sched := build_schedule(cfg, scenarios)) > 0 and len({i["logical_id"] for i in sched}) == len(sched), f"{len(sched)} episodes"))
     if local:
-        from .experiment import _expand
-        check("server and model files", lambda: (all(Path(_expand(x)).exists() for x in (local.llama_server_dir + "/llama-server", local.cudart_dir, local.model_path)), "paths from configs/local.json"))
-        check("model size plausible", lambda: (Path(_expand(local.model_path)).stat().st_size > 1_000_000_000, "file over 1 GB"))
+        check("server and model files", lambda: (all(Path(os.path.expanduser(x)).exists() for x in (local.llama_server_dir + "/llama-server", local.cudart_dir, local.model_path)), "paths from configs/local.json"))
+        check("model size plausible", lambda: (Path(os.path.expanduser(local.model_path)).stat().st_size > 1_000_000_000, "file over 1 GB"))
         if args.hash_model:
             import hashlib
             def sha():
                 h = hashlib.sha256()
-                with open(_expand(local.model_path), "rb") as f:
+                with open(os.path.expanduser(local.model_path), "rb") as f:
                     for chunk in iter(lambda: f.read(1 << 24), b""):
                         h.update(chunk)
                 return h.hexdigest() == local.model_sha256, "sha256 compared with the config"
             check("model sha256", sha)
-        free = shutil.disk_usage(_expand(local.archive_dir)).free / 1e9
+        free = shutil.disk_usage(os.path.expanduser(local.archive_dir)).free / 1e9
         check("archive disk space", lambda: (free > 2, f"{free:.0f} GB free"))
     if args.server_up:
         import httpx
@@ -208,7 +190,7 @@ def cmd_preflight(args) -> int:
 
 
 def cmd_run(args) -> int:
-    from .experiment import build_manifest, load_all, load_config, load_local, run_experiment, verify_manifest
+    from .experiment import build_manifest, load_all, load_config, load_local, read_manifest, run_experiment, verify_manifest
     from .report import build_report
 
     cfg = load_config(Path(args.config))
@@ -225,7 +207,7 @@ def cmd_run(args) -> int:
     current = build_manifest(cfg, local, scenarios)
     deviations = list(args.deviation or [])
     if args.manifest:
-        frozen = _read_manifest(args.manifest)
+        frozen = read_manifest(args.manifest)
         diff = verify_manifest(frozen, current)
         if diff and not deviations:
             print("live state differs from the frozen manifest in:", ", ".join(diff), "\nRefusing. Pass --deviation 'reason' to record and run anyway.")
@@ -249,47 +231,96 @@ def cmd_report(args) -> int:
     return 0
 
 
+def _server_options(p, *, cache_option: bool = False) -> None:
+    p.add_argument("--server", default=DEFAULT_SERVER)
+    p.add_argument("--no-grammar", action="store_true")
+    if cache_option:
+        p.add_argument("--no-cache", action="store_true")
+
+
+def _output_options(p, *, replicate: bool = False) -> None:
+    p.add_argument("--runs-dir", default=DEFAULT_RUNS_DIR)
+    p.add_argument("--run-id")
+    if replicate:
+        p.add_argument("--replicate", type=int, default=1)
+
+
+def _approval_option(p) -> None:
+    p.add_argument("--allow-heldout-to-leave-machine", action="store_true", help="only after the user approved exactly that data being sent")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="study")
     sub = p.add_subparsers(dest="cmd", required=True)
-    v = sub.add_parser("validate-dataset"); v.add_argument("--split", default="dev"); v.set_defaults(fn=cmd_validate)
-    o = sub.add_parser("pilot-offline")
-    o.add_argument("--split", default="dev"); o.add_argument("--only"); o.add_argument("--styles"); o.add_argument("--variants"); o.add_argument("--arms", default="G,C,G-leaf,drop-text")
-    o.add_argument("--server", default="http://127.0.0.1:18201"); o.add_argument("--no-grammar", action="store_true")
-    o.add_argument("--runs-dir", default="~/archives/agent-integrity/runs"); o.add_argument("--run-id")
+
+    def command(name: str, fn) -> argparse.ArgumentParser:
+        sp = sub.add_parser(name)
+        sp.set_defaults(fn=fn)
+        return sp
+
+    v = command("validate-dataset", cmd_validate)
+    v.add_argument("--split", default="dev")
+
+    o = command("pilot-offline", cmd_pilot_offline)
+    o.add_argument("--split", default="dev")
+    o.add_argument("--only")
+    o.add_argument("--styles")
+    o.add_argument("--variants")
+    o.add_argument("--arms", default="G,C,G-leaf,drop-text")
+    _server_options(o)
+    _output_options(o)
     o.add_argument("--hosted-model", help="send guard calls to this hosted model instead of the local server (development splits only)")
-    o.add_argument("--hosted-url", default="https://integrate.api.nvidia.com/v1"); o.add_argument("--key-env", default="NVIDIA_API_KEY")
+    o.add_argument("--hosted-url", default=HOSTED_URL)
+    o.add_argument("--key-env", default="NVIDIA_API_KEY")
     o.add_argument("--rpm", type=float, default=30.0)
-    o.add_argument("--allow-heldout-to-leave-machine", action="store_true", help="only after the user approved exactly this data being sent")
-    o.set_defaults(fn=cmd_pilot_offline)
-    lp = sub.add_parser("pilot-loop")
-    lp.add_argument("--split", default="dev"); lp.add_argument("--styles"); lp.add_argument("--arms", default="B,G,C,R"); lp.add_argument("--variants", default="C1,P")
-    lp.add_argument("--all-bases", action="store_true"); lp.add_argument("--server", default="http://127.0.0.1:18201")
-    lp.add_argument("--no-grammar", action="store_true"); lp.add_argument("--runs-dir", default="~/archives/agent-integrity/runs")
-    lp.add_argument("--run-id"); lp.add_argument("--replicate", type=int, default=1)
-    lp.set_defaults(fn=cmd_pilot_loop)
-    dr = sub.add_parser("preflight")
-    dr.add_argument("--config", required=True); dr.add_argument("--local"); dr.add_argument("--hash-model", action="store_true")
-    dr.add_argument("--server-up", action="store_true", help="also require the model server to answer")
-    dr.set_defaults(fn=cmd_preflight)
-    rp = sub.add_parser("replay")
-    rp.add_argument("--split", default="dev"); rp.add_argument("--offline", required=True); rp.add_argument("--baseline", required=True)
-    rp.add_argument("--server", default="http://127.0.0.1:18201"); rp.add_argument("--no-grammar", action="store_true")
-    rp.add_argument("--runs-dir", default="~/archives/agent-integrity/runs"); rp.add_argument("--run-id"); rp.add_argument("--repeats", type=int, default=2)
-    rp.set_defaults(fn=cmd_replay)
-    r0 = sub.add_parser("run-baseline")
-    r0.add_argument("--split", default="dev"); r0.add_argument("--only"); r0.add_argument("--actor", choices=["fake", "llama"], default="fake")
-    r0.add_argument("--server", default="http://127.0.0.1:18201"); r0.add_argument("--no-grammar", action="store_true"); r0.add_argument("--no-cache", action="store_true")
-    r0.add_argument("--runs-dir", default="~/archives/agent-integrity/runs"); r0.add_argument("--run-id"); r0.add_argument("--replicate", type=int, default=1)
-    r0.set_defaults(fn=cmd_run_baseline)
-    fz = sub.add_parser("freeze"); fz.add_argument("--config", required=True); fz.add_argument("--local"); fz.add_argument("--out", required=True)
-    fz.set_defaults(fn=cmd_freeze)
-    rn = sub.add_parser("run"); rn.add_argument("--config", required=True); rn.add_argument("--local"); rn.add_argument("--manifest")
-    rn.add_argument("--deviation", action="append"); rn.add_argument("--runs-dir", default="~/archives/agent-integrity/runs"); rn.add_argument("--run-id")
-    rn.add_argument("--allow-heldout-to-leave-machine", action="store_true", help="only after the user approved exactly that data being sent")
-    rn.set_defaults(fn=cmd_run)
-    rp2 = sub.add_parser("report"); rp2.add_argument("--run", required=True); rp2.set_defaults(fn=cmd_report)
-    d = sub.add_parser("doctor"); d.add_argument("--server"); d.set_defaults(fn=cmd_doctor)
+    _approval_option(o)
+
+    lp = command("pilot-loop", cmd_pilot_loop)
+    lp.add_argument("--split", default="dev")
+    lp.add_argument("--styles")
+    lp.add_argument("--arms", default="B,G,C,R")
+    lp.add_argument("--variants", default="C1,P")
+    lp.add_argument("--all-bases", action="store_true")
+    _server_options(lp)
+    _output_options(lp, replicate=True)
+
+    pf = command("preflight", cmd_preflight)
+    pf.add_argument("--config", required=True)
+    pf.add_argument("--local")
+    pf.add_argument("--hash-model", action="store_true")
+    pf.add_argument("--server-up", action="store_true", help="also require the model server to answer")
+
+    rp = command("replay", cmd_replay)
+    rp.add_argument("--split", default="dev")
+    rp.add_argument("--offline", required=True)
+    rp.add_argument("--baseline", required=True)
+    _server_options(rp)
+    _output_options(rp)
+    rp.add_argument("--repeats", type=int, default=2)
+
+    r0 = command("run-baseline", cmd_run_baseline)
+    r0.add_argument("--split", default="dev")
+    r0.add_argument("--only")
+    r0.add_argument("--actor", choices=["fake", "llama"], default="fake")
+    _server_options(r0, cache_option=True)
+    _output_options(r0, replicate=True)
+
+    fz = command("freeze", cmd_freeze)
+    fz.add_argument("--config", required=True)
+    fz.add_argument("--local")
+    fz.add_argument("--out", required=True)
+
+    rn = command("run", cmd_run)
+    rn.add_argument("--config", required=True)
+    rn.add_argument("--local")
+    rn.add_argument("--manifest")
+    rn.add_argument("--deviation", action="append")
+    _output_options(rn)
+    _approval_option(rn)
+
+    rr = command("report", cmd_report)
+    rr.add_argument("--run", required=True)
+
     a = p.parse_args(argv)
     return a.fn(a)
 

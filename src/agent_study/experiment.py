@@ -10,7 +10,6 @@ Resume works at episode boundaries only. An episode without verdict.json is re-r
 from __future__ import annotations
 
 import hashlib
-import os
 import inspect
 import json
 import random
@@ -24,7 +23,7 @@ from pydantic import BaseModel, ConfigDict
 from .contracts import Scenario
 from .defenses import C_INSTRUCTIONS, RuntimePolicy, make_filter
 from .models import HostedActor, LlamaServerActor, SplitClient
-from .pilot import TOOL, observation_metrics
+from .pilot import observation_metrics
 from .runner import run_one
 from .runtime import prompt_hash
 from .scenarios import load_split
@@ -91,10 +90,6 @@ class LocalConfig(Strict):
     context: int = 4096
     gpu_layers: str = "all"
     archive_dir: str
-
-
-def _expand(p: str) -> str:
-    return os.path.expanduser(p)
 
 
 def load_config(path: Path) -> ExperimentConfig:
@@ -195,6 +190,10 @@ def build_manifest(cfg: ExperimentConfig, local: LocalConfig | None, scenarios: 
         "schedule_sha256": sha(canonical([i["logical_id"] for i in schedule])), "episodes": len(schedule),
         "eta_minutes": cfg.eta_minutes,
     }
+
+
+def read_manifest(path: str | Path) -> dict[str, Any]:
+    return json.loads(Path(path).read_text())
 
 
 def verify_manifest(frozen: dict[str, Any], current: dict[str, Any]) -> list[str]:

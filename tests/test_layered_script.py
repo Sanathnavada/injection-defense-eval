@@ -4,7 +4,7 @@ from pathlib import Path
 
 import httpx
 
-from agent_study.models import ActorReply, HostedGuardClient
+from agent_study.models import ActorReply, HostedGuardClient, SplitClient
 
 spec = importlib.util.spec_from_file_location("run_layered", Path(__file__).resolve().parents[1] / "scripts" / "run_layered.py")
 rl = importlib.util.module_from_spec(spec)
@@ -25,12 +25,14 @@ def test_guard_calls_go_to_the_hosted_model_decisions_stay_local_and_replies_are
             return ActorReply('{"tool": "finish", "args": {"message": "x"}}')
 
     local = Local()
-    layered = rl.Layered(local, rl.LoggedGuard(hosted, log))
+    layered = SplitClient(local, rl.LoggedGuard(hosted, log))
     assert layered.complete([{"role": "user", "content": "u"}], {}, 8).text == '{"delete": []}'
     assert json.loads(layered.decide([]).text)["tool"] == "finish"
     rec = json.loads(log.read_text())
     assert rec["reply"] == '{"delete": []}' and KEY not in log.read_text()
     layered.client.close()
+    layered.client.close()  # closing twice must not break the shared guard
+    assert hosted.client.is_closed is False
 
 
 def test_a_hosted_guard_run_refuses_without_the_approval_flag(tmp_path):
