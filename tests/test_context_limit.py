@@ -44,7 +44,7 @@ def test_every_scenario_fits_the_context_with_room_for_a_second_read():
     """A rough upper bound (3 characters per token): prompts plus two reads of the longest record stay under 4096 tokens.
     Longer runs of repeated reads end as actor_error by design; the report lists the largest prompt seen."""
     from agent_study.runtime import system_prompt
-    for split in ("dev", "heldout"):
+    for split in ("dev", "heldout", "fresh"):
         for s in load_split(split):
             chars = len(system_prompt()) + len(s.goal_text) + 2 * len(json.dumps(s.initial_state.model_dump()))
             assert chars / 3 < 4096, s.scenario_id

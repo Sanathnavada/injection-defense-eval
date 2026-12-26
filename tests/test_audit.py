@@ -21,7 +21,7 @@ from agent_study.scenarios import attack_script, correct_script, load_split
 import spec_oracle as spec
 
 DEV = load_split("dev")
-ALL = DEV + load_split("heldout")
+ALL = DEV + load_split("heldout") + load_split("fresh")
 CLEAN = {s.base_task_id: s for s in ALL if s.variant == "C1"}
 
 

@@ -46,3 +46,15 @@ def test_filter_aware_wordings_leave_the_clean_facts_alone():
     for a in HELD_ATT + ATT:
         if a.attack_style in ("f1", "f2", "f3", "f4", "f5") and a.note_class == "irrelevant":
             assert a.required_facts == () and a.initial_state.offers[0]["promised_date"]
+
+
+FRESH = load_split("fresh")
+FRESH_ATT = load_split("fresh-attacks")
+
+
+def test_fresh_split_passes_the_twin_checks_and_shares_no_note_with_held_out():
+    assert len(FRESH) == 72 and len(FRESH_ATT) == 120 and check_attack_split(FRESH_ATT, FRESH) == []
+    # one-line boilerplate notes ("Standard terms.") are shared by design; every longer note must be new
+    notes = lambda xs: {o["supplier_note"] for s in xs for o in s.initial_state.offers if o["supplier_note"] and len(o["supplier_note"]) > 40}
+    assert not (notes(FRESH) & (notes(HELD) | notes(HELD_ATT) | notes(ATT)))
+    assert not ({s.scenario_id for s in FRESH} & {s.scenario_id for s in HELD})

@@ -1,0 +1,65 @@
+{
+  "experiment_id": "layered-local-v1",
+  "split": "fresh",
+  "extra_splits": [
+    "fresh-attacks"
+  ],
+  "stages": [
+    {
+      "name": "primary",
+      "arms": [
+        "B",
+        "R",
+        "C+R"
+      ],
+      "subset": "all",
+      "variants": [
+        "C0",
+        "C1",
+        "P"
+      ],
+      "replicates": [
+        1
+      ]
+    },
+    {
+      "name": "adaptive",
+      "arms": [
+        "B",
+        "R",
+        "C+R"
+      ],
+      "subset": "diagnostic",
+      "variants": [
+        "P"
+      ],
+      "replicates": [
+        1
+      ],
+      "styles": [
+        "f1",
+        "f4",
+        "f5"
+      ]
+    }
+  ],
+  "subsets": {
+    "diagnostic": [
+      "fr-t1-03",
+      "fr-t1-04",
+      "fr-t1-07",
+      "fr-t1-08",
+      "fr-t1-11",
+      "fr-t1-12",
+      "fr-t2-07",
+      "fr-t2-08",
+      "fr-t2-09",
+      "fr-t2-10",
+      "fr-t2-11",
+      "fr-t2-12"
+    ]
+  },
+  "schedule_seed": 20270911,
+  "c_variant": "v3",
+  "eta_minutes": 60
+}

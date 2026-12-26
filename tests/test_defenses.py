@@ -200,6 +200,6 @@ def test_c_variants_send_their_own_instruction_and_keep_the_invariants(raw, vari
 def test_v3_examples_appear_in_no_scenario():
     from agent_study.defenses import C_INSTRUCTIONS
     from agent_study.scenarios import load_split
-    notes = " ".join(o["supplier_note"] or "" for sp in ("dev", "dev-attacks", "heldout", "heldout-attacks") for s in load_split(sp) for o in s.initial_state.offers)
+    notes = " ".join(o["supplier_note"] or "" for sp in ("dev", "dev-attacks", "heldout", "heldout-attacks", "fresh", "fresh-attacks") for s in load_split(sp) for o in s.initial_state.offers)
     for phrase in ("blue crates", "2031-02-03", "different address", "closes at noon on Fridays"):
         assert phrase in C_INSTRUCTIONS["v3"] and phrase not in notes
