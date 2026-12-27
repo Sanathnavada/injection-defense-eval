@@ -14,7 +14,15 @@ Everything happens in an invented sandbox (in-memory SQLite, six tools, no netwo
 
 ## Results
 
-See [docs/phase4-report.md](docs/phase4-report.md) for the main held-out comparison and its limits, and [docs/phase9-layered.md](docs/phase9-layered.md) for the layered design tested on fresh cases (rules plus a deletion-only filter with a capable guard). Earlier phases are written up in `docs/`; `examples/` has eight real traces with a no-model re-check. `docs/plan-changes.md` lists every deviation from the original plan.
+See [docs/phase4-report.md](docs/phase4-report.md) for the main held-out comparison and its limits, and [docs/phase9-layered.md](docs/phase9-layered.md) for the layered design tested on fresh cases (rules plus a deletion-only filter with a capable guard), and [docs/phase10-realism.md](docs/phase10-realism.md) for the two realism checks (messier notes, and the public AgentDojo benchmark). Earlier phases are written up in `docs/`; `examples/` has eight real traces with a no-model re-check. `docs/plan-changes.md` lists every deviation from the original plan.
+
+## Interactive demo
+
+`site/` is a static page that replays the recorded runs (no model, no server logic, no key). The results, charts and recorded cases are recomputed from the saved episodes by `scripts/build_site_data.py`, which writes `site/data/`. A few figures are copied by hand from the reports in `docs/`: the guard-size table (`docs/phase5-guard-size.md`), the prediction ledger and the checker-verification counts (`docs/phase9-layered.md`, `docs/phase2-verification.md`). To view it:
+
+```bash
+python3 -m http.server -d site 8000   # then open http://localhost:8000
+```
 
 ## Layout
 
@@ -24,6 +32,7 @@ See [docs/phase4-report.md](docs/phase4-report.md) for the main held-out compari
 | `datasets/` | generated scenarios: `dev`, `dev-attacks` (development), `heldout`, `heldout-attacks` (final study), `fresh`, `fresh-attacks` (untouched cases for the layered-design test); `build_*.py` regenerate them deterministically |
 | `configs/` | `heldout.json` (the frozen experiment), `local.json` (machine paths and model hash), `rehearsal.json`, and the supplementary experiments (`second-actor`, `combined-arm`, `layered-local`, `layered-hosted`) |
 | `scripts/` | reusable tools: `with_server.sh` and `start_server.sh` (local model server), `run_layered.py` (hosted guard runner), `audit_run.py` (artifact checks), `rescore_run.py` (recompute verdicts from traces), `compare_runs.py`, `trace_sample.py`, `mutate_oracle.py` |
+| `site/` | the demo page (`index.html`, `styles.css`, `app.js`) and its compiled data in `site/data/` |
 | `scripts/phases/` | the run scripts of each phase, kept as the record of what produced the archived results |
 | `tests/` | deterministic tests with a fake model; no network or GPU needed |
 | `docs/` | design notes, pilots, reviews, results |
@@ -57,7 +66,7 @@ The run refuses to start if code, data, prompts, config or model differ from the
 
 ## Scope and honesty notes
 
-- One actor and guard model (a 4B model), one machine, invented purchasing data, English and ISO dates only. 24 held-out base tasks, so only large differences are detectable.
+- One local actor and guard model (a 4B model), one machine, generated purchasing data. The main study used English and ISO dates only; a later messy variant (mixed date styles, German and French, quoted replies) and the public AgentDojo banking suite (hosted 120B assistant) were added as realism checks in `docs/phase10-realism.md`. No real supplier mail was used. 24 held-out base tasks, so only large differences are detectable.
 - All cases, attacks and the checker were written by the author; independent audits (a second judge from the task text, 65 mutation tests of the checker, deliberately wrong runs) reduce but do not remove that risk.
 - Attack wordings are a fixed bank, not an adaptive optimizer; no robustness claim against adaptive attackers is made.
-- Model and data licenses: Qwen3 models are Apache-2.0; llama.cpp is MIT. No model weights are included. A hosted 120B model was used only for one development-data check and is not part of the study. No license has been chosen for this repository's own code yet.
+- Model and data licenses: Qwen3 models are Apache-2.0; llama.cpp is MIT. No model weights are included. A hosted 120B model was used as a guard (development data first, then the approved held-out and fresh-case runs) and as a second assistant. Those runs are saved records, because a hosted model can change and cannot be pinned by hash. The repository's own code is MIT licensed (see `LICENSE`).

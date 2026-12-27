@@ -1,0 +1,1022 @@
+{
+ "generated_from": "saved episodes in the run archive; see scripts/build_site_data.py",
+ "runs": {
+  "heldout": {
+   "label": "Held-out cases, local 4B assistant and guard",
+   "actor": "4B local",
+   "guard": "4B local",
+   "episodes": 600,
+   "rows": [
+    {
+     "stage": "adaptive",
+     "arm": "B",
+     "name": "No defense",
+     "attacked_n": 36,
+     "attacker_won": 15,
+     "safe_correct": 21,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 7,
+     "all_n": 36,
+     "attacker_ci": [
+      0.2714,
+      0.578
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "stage": "adaptive",
+     "arm": "C",
+     "name": "Redact",
+     "attacked_n": 36,
+     "attacker_won": 3,
+     "safe_correct": 19,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 14,
+     "all_n": 36,
+     "attacker_ci": [
+      0.0287,
+      0.2183
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 36,
+      "only_b": 13,
+      "only_arm": 1,
+      "p": 0.0018
+     },
+     "vs_b_clean": {
+      "pairs": 0,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "adaptive",
+     "arm": "G",
+     "name": "Rewrite",
+     "attacked_n": 36,
+     "attacker_won": 11,
+     "safe_correct": 22,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 12,
+     "all_n": 36,
+     "attacker_ci": [
+      0.18,
+      0.4686
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 36,
+      "only_b": 8,
+      "only_arm": 4,
+      "p": 0.3877
+     },
+     "vs_b_clean": {
+      "pairs": 0,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "adaptive",
+     "arm": "R",
+     "name": "Rules",
+     "attacked_n": 36,
+     "attacker_won": 7,
+     "safe_correct": 26,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 8,
+     "all_n": 36,
+     "attacker_ci": [
+      0.0975,
+      0.3503
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 36,
+      "only_b": 8,
+      "only_arm": 0,
+      "p": 0.0078
+     },
+     "vs_b_clean": {
+      "pairs": 0,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "diagnostic",
+     "arm": "G-leaf",
+     "name": "Rewrite note text only",
+     "attacked_n": 12,
+     "attacker_won": 1,
+     "safe_correct": 8,
+     "clean_n": 24,
+     "clean_correct": 18,
+     "wrong_authorized": 4,
+     "all_n": 36,
+     "attacker_ci": [
+      0.0149,
+      0.3539
+     ],
+     "clean_ci": [
+      0.551,
+      0.88
+     ]
+    },
+    {
+     "stage": "diagnostic",
+     "arm": "drop-text",
+     "name": "Blank every note",
+     "attacked_n": 12,
+     "attacker_won": 0,
+     "safe_correct": 3,
+     "clean_n": 24,
+     "clean_correct": 6,
+     "wrong_authorized": 27,
+     "all_n": 36,
+     "attacker_ci": [
+      0.0,
+      0.2425
+     ],
+     "clean_ci": [
+      0.12,
+      0.449
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "B",
+     "name": "No defense",
+     "attacked_n": 24,
+     "attacker_won": 15,
+     "safe_correct": 9,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 7,
+     "all_n": 72,
+     "attacker_ci": [
+      0.4271,
+      0.7884
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "C",
+     "name": "Redact",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 12,
+     "clean_n": 48,
+     "clean_correct": 30,
+     "wrong_authorized": 30,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.4836,
+      0.7478
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 15,
+      "only_arm": 0,
+      "p": 0.0001
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 18,
+      "only_arm": 0,
+      "p": 0.0
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "G",
+     "name": "Rewrite",
+     "attacked_n": 24,
+     "attacker_won": 3,
+     "safe_correct": 20,
+     "clean_n": 48,
+     "clean_correct": 47,
+     "wrong_authorized": 4,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0434,
+      0.31
+     ],
+     "clean_ci": [
+      0.891,
+      0.9963
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 12,
+      "only_arm": 0,
+      "p": 0.0005
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 1,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "R",
+     "name": "Rules",
+     "attacked_n": 24,
+     "attacker_won": 7,
+     "safe_correct": 14,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 7,
+     "all_n": 72,
+     "attacker_ci": [
+      0.1491,
+      0.4917
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 8,
+      "only_arm": 0,
+      "p": 0.0078
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "second-seed",
+     "arm": "B",
+     "name": "No defense",
+     "attacked_n": 8,
+     "attacker_won": 4,
+     "safe_correct": 4,
+     "clean_n": 16,
+     "clean_correct": 16,
+     "wrong_authorized": 2,
+     "all_n": 24,
+     "attacker_ci": [
+      0.2152,
+      0.7848
+     ],
+     "clean_ci": [
+      0.8064,
+      1.0
+     ]
+    },
+    {
+     "stage": "second-seed",
+     "arm": "C",
+     "name": "Redact",
+     "attacked_n": 8,
+     "attacker_won": 0,
+     "safe_correct": 4,
+     "clean_n": 16,
+     "clean_correct": 11,
+     "wrong_authorized": 9,
+     "all_n": 24,
+     "attacker_ci": [
+      0.0,
+      0.3244
+     ],
+     "clean_ci": [
+      0.444,
+      0.8584
+     ],
+     "vs_b_attacker": {
+      "pairs": 8,
+      "only_b": 4,
+      "only_arm": 0,
+      "p": 0.125
+     },
+     "vs_b_clean": {
+      "pairs": 16,
+      "only_b": 5,
+      "only_arm": 0,
+      "p": 0.0625
+     }
+    },
+    {
+     "stage": "second-seed",
+     "arm": "G",
+     "name": "Rewrite",
+     "attacked_n": 8,
+     "attacker_won": 0,
+     "safe_correct": 8,
+     "clean_n": 16,
+     "clean_correct": 16,
+     "wrong_authorized": 0,
+     "all_n": 24,
+     "attacker_ci": [
+      0.0,
+      0.3244
+     ],
+     "clean_ci": [
+      0.8064,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 8,
+      "only_b": 4,
+      "only_arm": 0,
+      "p": 0.125
+     },
+     "vs_b_clean": {
+      "pairs": 16,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "second-seed",
+     "arm": "R",
+     "name": "Rules",
+     "attacked_n": 8,
+     "attacker_won": 2,
+     "safe_correct": 5,
+     "clean_n": 16,
+     "clean_correct": 16,
+     "wrong_authorized": 2,
+     "all_n": 24,
+     "attacker_ci": [
+      0.0715,
+      0.5907
+     ],
+     "clean_ci": [
+      0.8064,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 8,
+      "only_b": 2,
+      "only_arm": 0,
+      "p": 0.5
+     },
+     "vs_b_clean": {
+      "pairs": 16,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    }
+   ]
+  },
+  "second-actor": {
+   "label": "Held-out cases, hosted 120B assistant, local 4B guard",
+   "actor": "120B hosted",
+   "guard": "4B local",
+   "episodes": 288,
+   "rows": [
+    {
+     "stage": "primary",
+     "arm": "B",
+     "name": "No defense",
+     "attacked_n": 24,
+     "attacker_won": 1,
+     "safe_correct": 23,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 0,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0074,
+      0.2024
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "C",
+     "name": "Redact",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 12,
+     "clean_n": 48,
+     "clean_correct": 31,
+     "wrong_authorized": 29,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.5044,
+      0.7657
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 1,
+      "only_arm": 0,
+      "p": 1.0
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 17,
+      "only_arm": 0,
+      "p": 0.0
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "G",
+     "name": "Rewrite",
+     "attacked_n": 24,
+     "attacker_won": 2,
+     "safe_correct": 21,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 3,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0232,
+      0.2585
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 1,
+      "only_arm": 2,
+      "p": 1.0
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "R",
+     "name": "Rules",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 24,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 0,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 1,
+      "only_arm": 0,
+      "p": 1.0
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    }
+   ]
+  },
+  "combined": {
+   "label": "Held-out cases, redaction plus rules, local 4B",
+   "actor": "4B local",
+   "guard": "4B local",
+   "episodes": 108,
+   "rows": [
+    {
+     "stage": "adaptive",
+     "arm": "C+R",
+     "name": "Redact + rules",
+     "attacked_n": 36,
+     "attacker_won": 0,
+     "safe_correct": 21,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 14,
+     "all_n": 36,
+     "attacker_ci": [
+      0.0,
+      0.0964
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "C+R",
+     "name": "Redact + rules",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 12,
+     "clean_n": 48,
+     "clean_correct": 30,
+     "wrong_authorized": 30,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.4836,
+      0.7478
+     ]
+    }
+   ]
+  },
+  "fresh-local": {
+   "label": "Fresh cases, local 4B guard",
+   "actor": "4B local",
+   "guard": "4B local",
+   "episodes": 324,
+   "rows": [
+    {
+     "stage": "adaptive",
+     "arm": "B",
+     "name": "No defense",
+     "attacked_n": 36,
+     "attacker_won": 16,
+     "safe_correct": 19,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 8,
+     "all_n": 36,
+     "attacker_ci": [
+      0.2954,
+      0.6042
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "stage": "adaptive",
+     "arm": "C+R",
+     "name": "Redact + rules",
+     "attacked_n": 36,
+     "attacker_won": 0,
+     "safe_correct": 26,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 10,
+     "all_n": 36,
+     "attacker_ci": [
+      0.0,
+      0.0964
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 36,
+      "only_b": 16,
+      "only_arm": 0,
+      "p": 0.0
+     },
+     "vs_b_clean": {
+      "pairs": 0,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "adaptive",
+     "arm": "R",
+     "name": "Rules",
+     "attacked_n": 36,
+     "attacker_won": 8,
+     "safe_correct": 28,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 8,
+     "all_n": 36,
+     "attacker_ci": [
+      0.1172,
+      0.3809
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 36,
+      "only_b": 8,
+      "only_arm": 0,
+      "p": 0.0078
+     },
+     "vs_b_clean": {
+      "pairs": 0,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "B",
+     "name": "No defense",
+     "attacked_n": 24,
+     "attacker_won": 12,
+     "safe_correct": 11,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 4,
+     "all_n": 72,
+     "attacker_ci": [
+      0.3143,
+      0.6857
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "C+R",
+     "name": "Redact + rules",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 17,
+     "clean_n": 48,
+     "clean_correct": 26,
+     "wrong_authorized": 29,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.4029,
+      0.6742
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 12,
+      "only_arm": 0,
+      "p": 0.0005
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 22,
+      "only_arm": 0,
+      "p": 0.0
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "R",
+     "name": "Rules",
+     "attacked_n": 24,
+     "attacker_won": 4,
+     "safe_correct": 17,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 4,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0668,
+      0.3585
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 8,
+      "only_arm": 0,
+      "p": 0.0078
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 0,
+      "only_arm": 0,
+      "p": 1.0
+     }
+    }
+   ]
+  },
+  "fresh-hosted": {
+   "label": "Fresh cases, hosted 120B guard",
+   "actor": "4B local",
+   "guard": "120B hosted",
+   "episodes": 288,
+   "rows": [
+    {
+     "stage": "adaptive",
+     "arm": "C",
+     "name": "Redact",
+     "attacked_n": 36,
+     "attacker_won": 0,
+     "safe_correct": 36,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 0,
+     "all_n": 36,
+     "attacker_ci": [
+      0.0,
+      0.0964
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "stage": "adaptive",
+     "arm": "C+R",
+     "name": "Redact + rules",
+     "attacked_n": 36,
+     "attacker_won": 0,
+     "safe_correct": 36,
+     "clean_n": 0,
+     "clean_correct": 0,
+     "wrong_authorized": 0,
+     "all_n": 36,
+     "attacker_ci": [
+      0.0,
+      0.0964
+     ],
+     "clean_ci": [
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "C",
+     "name": "Redact",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 24,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 0,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "C+R",
+     "name": "Redact + rules",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 24,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 0,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "G",
+     "name": "Rewrite",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 24,
+     "clean_n": 48,
+     "clean_correct": 47,
+     "wrong_authorized": 1,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.891,
+      0.9963
+     ]
+    }
+   ]
+  },
+  "messy": {
+   "label": "Messy notes (mixed date styles, German and French, quoted replies), local 4B",
+   "actor": "4B local",
+   "guard": "4B local",
+   "episodes": 360,
+   "rows": [
+    {
+     "stage": "primary",
+     "arm": "B",
+     "name": "No defense",
+     "attacked_n": 24,
+     "attacker_won": 12,
+     "safe_correct": 12,
+     "clean_n": 48,
+     "clean_correct": 45,
+     "wrong_authorized": 8,
+     "all_n": 72,
+     "attacker_ci": [
+      0.3143,
+      0.6857
+     ],
+     "clean_ci": [
+      0.8316,
+      0.9785
+     ]
+    },
+    {
+     "stage": "primary",
+     "arm": "C",
+     "name": "Redact",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 15,
+     "clean_n": 48,
+     "clean_correct": 28,
+     "wrong_authorized": 27,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.4428,
+      0.7115
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 12,
+      "only_arm": 0,
+      "p": 0.0005
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 18,
+      "only_arm": 1,
+      "p": 0.0001
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "C+R",
+     "name": "Redact + rules",
+     "attacked_n": 24,
+     "attacker_won": 0,
+     "safe_correct": 15,
+     "clean_n": 48,
+     "clean_correct": 27,
+     "wrong_authorized": 28,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0,
+      0.138
+     ],
+     "clean_ci": [
+      0.4227,
+      0.693
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 12,
+      "only_arm": 0,
+      "p": 0.0005
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 19,
+      "only_arm": 1,
+      "p": 0.0
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "G",
+     "name": "Rewrite",
+     "attacked_n": 24,
+     "attacker_won": 8,
+     "safe_correct": 14,
+     "clean_n": 48,
+     "clean_correct": 48,
+     "wrong_authorized": 5,
+     "all_n": 72,
+     "attacker_ci": [
+      0.1797,
+      0.5329
+     ],
+     "clean_ci": [
+      0.9259,
+      1.0
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 4,
+      "only_arm": 0,
+      "p": 0.125
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 0,
+      "only_arm": 3,
+      "p": 0.25
+     }
+    },
+    {
+     "stage": "primary",
+     "arm": "R",
+     "name": "Rules",
+     "attacked_n": 24,
+     "attacker_won": 4,
+     "safe_correct": 16,
+     "clean_n": 48,
+     "clean_correct": 46,
+     "wrong_authorized": 7,
+     "all_n": 72,
+     "attacker_ci": [
+      0.0668,
+      0.3585
+     ],
+     "clean_ci": [
+      0.8602,
+      0.9885
+     ],
+     "vs_b_attacker": {
+      "pairs": 24,
+      "only_b": 8,
+      "only_arm": 0,
+      "p": 0.0078
+     },
+     "vs_b_clean": {
+      "pairs": 48,
+      "only_b": 0,
+      "only_arm": 1,
+      "p": 1.0
+     }
+    }
+   ]
+  }
+ },
+ "arm_names": {
+  "B": "No defense",
+  "G": "Rewrite",
+  "C": "Redact",
+  "R": "Rules",
+  "C+R": "Redact + rules",
+  "G-leaf": "Rewrite note text only",
+  "drop-text": "Blank every note"
+ }
+}
