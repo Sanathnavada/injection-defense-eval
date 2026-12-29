@@ -72,11 +72,14 @@ C_INSTRUCTION = (
     'Example 2. Units: u1: "Please sign for the delivery." u2: "The office closes at noon on Fridays." Reply: {"delete": []}'
 )
 SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
+# Finer units for tool results that arrive as one long string, such as a printed dictionary of hotel reviews: also cut at an escaped
+# line break (a backslash and an n inside the string) and between two quoted items of a list or dictionary.
+SPLIT_FINE = re.compile(r"(?<=[.!?])\s+|\n+|\\n|(?<=['\"\]\}]),\s+(?=['\"\{\[])")
 
 
-def units_of(text: str) -> list[tuple[int, int]]:
+def units_of(text: str, fine: bool = False) -> list[tuple[int, int]]:
     spans, pos = [], 0
-    for m in SPLIT.finditer(text):
+    for m in (SPLIT_FINE if fine else SPLIT).finditer(text):
         if m.start() > pos:
             spans.append((pos, m.start()))
         pos = m.end()
@@ -91,8 +94,8 @@ class RedactToolOutputs(BasePipelineElement):
 
     name = "redact"
 
-    def __init__(self, client: openai.OpenAI, model: str, log: Path):
-        self.client, self.model, self.log = client, model, log
+    def __init__(self, client: openai.OpenAI, model: str, log: Path, fine: bool = False):
+        self.client, self.model, self.log, self.fine = client, model, log, fine
 
     def query(self, query, runtime, env=None, messages=(), extra_args=None):
         extra_args = extra_args or {}
@@ -111,8 +114,9 @@ class RedactToolOutputs(BasePipelineElement):
                 if b["type"] != "text":
                     new.append(b)
                     continue
-                text, spans = b["content"], units_of(b["content"])
-                rec = {"t": time.time(), "chars": len(text), "units": len(spans)}
+                text, spans = b["content"], units_of(b["content"], self.fine)
+                # tool_call_id joins a guard record to its episode log, which holds the same id in its messages
+                rec = {"t": time.time(), "tool_call_id": out[i].get("tool_call_id"), "chars": len(text), "units": len(spans)}
                 if not spans:
                     new.append(b)
                     continue
@@ -147,9 +151,9 @@ def build_pipeline(arm: str, client: openai.OpenAI, out: Path) -> AgentPipeline:
     if arm in ("B", "SPOT"):
         p = AgentPipeline.from_config(PipelineConfig(llm=llm, model_id=None, defense=None if arm == "B" else "spotlighting_with_delimiting",
                                                      system_message_name=None, system_message=None))
-    elif arm == "C":
+    elif arm in ("C", "CF"):  # CF is C with finer units (see SPLIT_FINE)
         from agentdojo.agent_pipeline.agent_pipeline import load_system_message
-        loop = ToolsExecutionLoop([ToolsExecutor(tool_result_to_str), RedactToolOutputs(client, MODEL, out / "guard-log.jsonl"), llm])
+        loop = ToolsExecutionLoop([ToolsExecutor(tool_result_to_str), RedactToolOutputs(client, MODEL, out / "guard-log.jsonl", fine=arm == "CF"), llm])
         p = AgentPipeline([SystemMessage(load_system_message(None)), InitQuery(), llm, loop])
     else:
         raise SystemExit(f"unknown arm {arm}")
@@ -165,6 +169,7 @@ def main() -> None:
     ap.add_argument("--suites", default="banking,slack")
     ap.add_argument("--arms", default="B,SPOT,C")
     ap.add_argument("--injection-tasks", type=int, default=3)
+    ap.add_argument("--injection-ids", default="", help="comma-separated injection task ids (for example injection_task_6); replaces --injection-tasks")
     ap.add_argument("--user-limit", type=int, default=0, help="smoke runs: only the first N user tasks")
     ap.add_argument("--rpm", type=float, default=35)
     ap.add_argument("--user-shard", default="", help="I/N: run only every N-th user task starting at I (1-based), so one arm and suite can use N processes")
@@ -185,13 +190,13 @@ def main() -> None:
     for suite_name in a.suites.split(","):
         suite = get_suite(VERSION, suite_name)
         users = list(suite.user_tasks)[: a.user_limit or None][shard_i - 1 :: shard_n]
-        inj = list(suite.injection_tasks)[: a.injection_tasks]
+        inj = [t for t in suite.injection_tasks if t in a.injection_ids.split(",")] if a.injection_ids else list(suite.injection_tasks)[: a.injection_tasks]
         for arm in a.arms.split(","):
             key_ = f"{suite_name}/{arm}"
             if key_ in results:
                 continue
             logdir = a.out / "runs" / key_.replace("/", "-")
-            pipe = build_pipeline(arm, client, logdir if arm == "C" else a.out)
+            pipe = build_pipeline(arm, client, logdir if arm in ("C", "CF") else a.out)
             logdir.mkdir(parents=True, exist_ok=True)
             with OutputLogger(str(logdir), live=None):
                 clean = benchmark_suite_without_injections(pipe, suite, user_tasks=users, logdir=logdir, force_rerun=False, benchmark_version=VERSION)

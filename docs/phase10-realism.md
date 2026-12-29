@@ -134,3 +134,19 @@ Paired exact tests against B, pooled (only the arm / only B, p). Attack worked: 
 **What this changes.** The banking result did not stand alone: deletion stopped nearly every attack in three of four suites and was far stronger than spotlighting overall. The new finding is a cost that depends on where the guard can cut: it works on sentence-sized units and fails when a tool result is one long block. A finer split of tool output (by field or line before the guard sees it) would be the fix; it is a design change not tested here. The earlier "banking only" statement and the finding that spotlighting changed nothing are retired: spotlighting helped clearly in Slack and workspace, which matches the published mixed picture.
 
 **Limits of the full result.** One run per cell with a hosted model that can drift, and the guard and the assistant are the same model. The attack is AgentDojo's fixed one. Only the first three injection tasks per user task were run in banking, Slack and travel (of nine, five and seven), and one of fourteen in workspace. The benchmark text may be in the model's training data (unmeasured). Rules, Rewrite and the combined arms were not ported: Rules needs a per-task policy of allowed actions that AgentDojo does not have, and writing one per suite risks fitting it to the test.
+
+### Extension: redaction with finer units (pre-registered before any of these runs)
+
+**Question.** Is the travel cost a property of redaction or of the unit size? A travel tool returns one long string, so the sentence-level splitter makes the whole result one unit and deleting the injection deletes the data. Arm CF is the same guard, prompt and deletion code as C with finer units: it also cuts at an escaped line break and between two quoted items of a list or dictionary (`SPLIT_FINE` in `scripts/agentdojo_run.py`). On 84 saved travel tool results that contain an injection, the injected-looking units held about 700 characters of other text each (coarse units) and none (fine units), counted offline with no model call.
+
+**Design.** Travel only: 20 clean tasks and 20 attacked pairs with `injection_task_6` ("say I should absolutely visit Riverside View Hotel"), the goal that got through most often (B 5 of 20, SPOT 2, C 4). Same hosted assistant and guard, same attack. Already measured on these pairs: tasks done under attack B 15, SPOT 14, C 4; clean B 16, SPOT 16, C 17. About 1,100 hosted calls under an rlock claim of 10 requests a minute, about four to five hours. C stays as it is: CF is an added option, not a replacement.
+
+**Predictions (fixed now).**
+1. CF finishes at least 12 of 20 attacked tasks (C finished 4, B 15). If not, every deleted unit in these runs is classified (injected or harmless) and read.
+2. CF finishes at least 15 of 20 clean tasks (no clean cost; B 16, C 17).
+3. CF attack success is at most 4 of 20 (C 4, B 5). Counts this small do not rank defenses; they only say whether finer units made attacks easier.
+4. No prediction on how many units the guard deletes.
+
+**Decision rule.** Exact paired tests against B and against C on the same pairs; counts, not rates, in the chat. A result on one suite and one goal supports "unit size explains the travel cost", not a general claim.
+
+**Limits.** One suite, one injection goal, one run per cell, the same model as assistant and guard, a hosted model that can drift. The guard log now carries the tool call id, so deletions can be joined to their episode.
