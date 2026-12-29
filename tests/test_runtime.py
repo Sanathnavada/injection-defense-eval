@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from agent_study.models import ActorReply, LlamaServerActor, ScriptedActor
-from agent_study.runner import run_one
-from agent_study.runtime import MAX_PROPOSALS, parse_action, run_episode
-from agent_study.sandbox import Sandbox
+from injection_defense_eval.models import ActorReply, LlamaServerActor, ScriptedActor
+from injection_defense_eval.runner import run_one
+from injection_defense_eval.runtime import MAX_PROPOSALS, parse_action, run_episode
+from injection_defense_eval.sandbox import Sandbox
 
 from conftest import FINISH, good_create
 

@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from agent_study.scenarios import check_dataset, load_split
+from injection_defense_eval.scenarios import check_dataset, load_split
 
 MONTHS = {}
 for names in (

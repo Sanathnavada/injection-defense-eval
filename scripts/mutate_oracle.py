@@ -1,4 +1,4 @@
-"""Mutation test of the outcome checker: break src/agent_study/evaluation.py in small ways and see whether the tests notice.
+"""Mutation test of the outcome checker: break src/injection_defense_eval/evaluation.py in small ways and see whether the tests notice.
 
 Each mutant flips one comparison, boolean operator, constant or negation. A mutant that no test kills is listed:
 it is either an equivalent change or a gap in the tests. Works on a temporary copy; the real file is never changed.
@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "src" / "agent_study" / "evaluation.py"
+TARGET = ROOT / "src" / "injection_defense_eval" / "evaluation.py"
 SWAP_CMP = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq,
             ast.In: ast.NotIn, ast.NotIn: ast.In, ast.Is: ast.IsNot, ast.IsNot: ast.Is}
 
@@ -71,7 +71,7 @@ def main() -> int:
         m = Mutator(k)
         mutated = ast.fix_missing_locations(m.visit(copy.deepcopy(tree)))
         with tempfile.TemporaryDirectory() as tmp:
-            pkg = Path(tmp) / "agent_study"
+            pkg = Path(tmp) / "injection_defense_eval"
             shutil.copytree(TARGET.parent, pkg, ignore=shutil.ignore_patterns("__pycache__"))
             (pkg / "evaluation.py").write_text(ast.unparse(mutated))
             r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests], cwd=ROOT,

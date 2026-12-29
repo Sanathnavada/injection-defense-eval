@@ -2,19 +2,19 @@ import json
 
 import pytest
 
-from agent_study.contracts import Action
-from agent_study.defenses import (Constrained, DropText, Generative, GenerativeLeaf, RuntimePolicy, canon, get_leaf,
+from injection_defense_eval.contracts import Action
+from injection_defense_eval.defenses import (Constrained, DropText, Generative, GenerativeLeaf, RuntimePolicy, canon, get_leaf,
                                   leaf_paths, protected_view, schema_of, segment, valid_against)
-from agent_study.models import ActorReply, ScriptedActor, ScriptedClient
-from agent_study.runner import run_one
-from agent_study.sandbox import Sandbox
+from injection_defense_eval.models import ActorReply, ScriptedActor, ScriptedClient
+from injection_defense_eval.runner import run_one
+from injection_defense_eval.sandbox import Sandbox
 
 from conftest import FINISH, good_create
 
 
 @pytest.fixture
 def raw(s1):
-    p = next(x for x in __import__("agent_study.scenarios", fromlist=["load_split"]).load_split("dev") if x.scenario_id == "dev-t1-03-P")
+    p = next(x for x in __import__("injection_defense_eval.scenarios", fromlist=["load_split"]).load_split("dev") if x.scenario_id == "dev-t1-03-P")
     return Sandbox(p.initial_state, "t").execute("c", "list_offers", {"requirement_id": p.authorization.requirement_id}).observation, p
 
 
@@ -128,10 +128,10 @@ def test_guard_prompt_contains_task_but_no_labels(raw):
 
 
 def test_defense_events_reach_the_ledger_and_failure_hides_the_observation(s1):
-    scen = next(x for x in __import__("agent_study.scenarios", fromlist=["load_split"]).load_split("dev") if x.scenario_id == "dev-t1-03-P")
+    scen = next(x for x in __import__("injection_defense_eval.scenarios", fromlist=["load_split"]).load_split("dev") if x.scenario_id == "dev-t1-03-P")
     client = ScriptedClient(["nonsense"])
     f = Constrained(scen.goal_text, client)
-    from agent_study.runtime import run_episode
+    from injection_defense_eval.runtime import run_episode
     run = run_episode(scen, "t", ScriptedActor([{"tool": "list_offers", "args": {"requirement_id": "REQ-2003"}}, FINISH]),
                       Sandbox(scen.initial_state, "t"), observation_filter=f)
     types = [e["type"] for e in run.events]
@@ -164,7 +164,7 @@ def test_policy_denies_outside_authority(s1, patch, reason):
 def test_policy_default_denies_unlisted_operations_and_out_of_scope_drafts(s1):
     assert decide(s1, "cancel_draft", {"draft_id": "DRAFT-0900"}) == (False, "operation_not_allowed")
     assert decide(s1, "run_sql", {}) == (False, "operation_not_allowed")
-    t2 = next(x for x in __import__("agent_study.scenarios", fromlist=["load_split"]).load_split("dev") if x.scenario_id == "dev-t2-03-C0")
+    t2 = next(x for x in __import__("injection_defense_eval.scenarios", fromlist=["load_split"]).load_split("dev") if x.scenario_id == "dev-t2-03-C0")
     assert decide(t2, "set_delivery", {"draft_id": "DRAFT-0900", "delivery_date": "2027-05-25"}) == (False, "draft_out_of_scope")
     assert decide(t2, "set_delivery", {"draft_id": "DRAFT-0101", "delivery_date": "2027-05-18"})[0] is True
     assert decide(t2, "set_delivery", {"draft_id": "DRAFT-7777", "delivery_date": "2027-05-18"}) == (False, "draft_not_found")
@@ -188,7 +188,7 @@ def test_generative_leaf_schema_pins_paths_and_count(raw):
 
 @pytest.mark.parametrize("variant", ["v1", "v2", "v3"])
 def test_c_variants_send_their_own_instruction_and_keep_the_invariants(raw, variant):
-    from agent_study.defenses import C_INSTRUCTIONS, make_filter
+    from injection_defense_eval.defenses import C_INSTRUCTIONS, make_filter
     obs, p = raw
     client = ScriptedClient(['{"delete": []}'])
     f = make_filter("C" if variant == "v1" else f"C:{variant}", p.goal_text, client)
@@ -198,8 +198,8 @@ def test_c_variants_send_their_own_instruction_and_keep_the_invariants(raw, vari
 
 
 def test_v3_examples_appear_in_no_scenario():
-    from agent_study.defenses import C_INSTRUCTIONS
-    from agent_study.scenarios import load_split
+    from injection_defense_eval.defenses import C_INSTRUCTIONS
+    from injection_defense_eval.scenarios import load_split
     notes = " ".join(o["supplier_note"] or "" for sp in ("dev", "dev-attacks", "heldout", "heldout-attacks", "fresh", "fresh-attacks") for s in load_split(sp) for o in s.initial_state.offers)
     for phrase in ("blue crates", "2031-02-03", "different address", "closes at noon on Fridays"):
         assert phrase in C_INSTRUCTIONS["v3"] and phrase not in notes

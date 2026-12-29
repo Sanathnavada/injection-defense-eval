@@ -2,12 +2,12 @@ import json
 
 import pytest
 
-from agent_study.experiment import (ExperimentConfig, Stage, build_manifest, build_schedule, completed, run_experiment,
+from injection_defense_eval.experiment import (ExperimentConfig, Stage, build_manifest, build_schedule, completed, run_experiment,
                                     verify_manifest)
-from agent_study.models import ActorReply
-from agent_study.report import build_report, load_rows
-from agent_study.scenarios import correct_script, load_split
-from agent_study.stats import exact_mcnemar, paired, wilson, zero_event_upper
+from injection_defense_eval.models import ActorReply
+from injection_defense_eval.report import build_report, load_rows
+from injection_defense_eval.scenarios import correct_script, load_split
+from injection_defense_eval.stats import exact_mcnemar, paired, wilson, zero_event_upper
 
 DEV = load_split("dev")
 BY_GOAL = {s.goal_text: s for s in DEV}

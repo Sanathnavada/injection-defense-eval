@@ -4,7 +4,7 @@ from pathlib import Path
 
 import httpx
 
-from agent_study.models import ActorReply, HostedGuardClient, SplitClient
+from injection_defense_eval.models import ActorReply, HostedGuardClient, SplitClient
 
 spec = importlib.util.spec_from_file_location("run_layered", Path(__file__).resolve().parents[1] / "scripts" / "run_layered.py")
 rl = importlib.util.module_from_spec(spec)

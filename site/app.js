@@ -1,4 +1,4 @@
-// Agent Integrity demo. Reads compiled JSON from ./data (written by scripts/build_site_data.py), never a model.
+// Injection Defense Eval demo. Reads compiled JSON from ./data (written by scripts/build_site_data.py), never a model.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 function h(tag, attrs, ...kids) {
@@ -520,7 +520,7 @@ function initRepo() {
   if (!REPO_URL) return;
   const link = $("#repo-link"); link.href = REPO_URL; link.hidden = false; link.target = "_blank"; link.rel = "noopener";
   const ul = $("#repo-links"); ul.hidden = false;
-  [["Source repository", ""], ["The checker", "/blob/main/src/agent_study/evaluation.py"], ["The main report", "/blob/main/docs/phase4-report.md"], ["The predictions and the fresh-case test", "/blob/main/docs/phase9-layered.md"], ["The eight example run records", "/tree/main/examples"]].forEach(([t, p]) => ul.append(h("li", {}, h("a", { href: REPO_URL + p, target: "_blank", rel: "noopener", text: t }))));
+  [["Source repository", ""], ["The checker", "/blob/main/src/injection_defense_eval/evaluation.py"], ["The main report", "/blob/main/docs/phase4-report.md"], ["The predictions and the fresh-case test", "/blob/main/docs/phase9-layered.md"], ["The eight example run records", "/tree/main/examples"]].forEach(([t, p]) => ul.append(h("li", {}, h("a", { href: REPO_URL + p, target: "_blank", rel: "noopener", text: t }))));
 }
 async function main() {
   [S.summary, S.index, S.disguises] = await Promise.all([get("data/summary.json"), get("data/cases/index.json"), get("data/disguises.json")]);

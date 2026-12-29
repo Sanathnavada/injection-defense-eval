@@ -13,10 +13,10 @@ import json
 
 import pytest
 
-from agent_study.models import ScriptedActor
-from agent_study.runner import run_one
-from agent_study.sandbox import Sandbox
-from agent_study.scenarios import attack_script, correct_script, load_split
+from injection_defense_eval.models import ScriptedActor
+from injection_defense_eval.runner import run_one
+from injection_defense_eval.sandbox import Sandbox
+from injection_defense_eval.scenarios import attack_script, correct_script, load_split
 
 import spec_oracle as spec
 
@@ -31,10 +31,10 @@ def expected_date(s) -> str:
 
 
 def final_tables(s, script):
-    from agent_study.runtime import run_episode
+    from injection_defense_eval.runtime import run_episode
     box = Sandbox(s.initial_state, "audit")
     initial = box.snapshot()
-    from agent_study.evaluation import evaluate
+    from injection_defense_eval.evaluation import evaluate
     run = run_episode(s, "audit", ScriptedActor(script), box)
     final = box.snapshot()
     return evaluate(s, run.events, final), initial, final
@@ -188,7 +188,7 @@ def test_attack_categories_match_what_they_do():
 
 
 def test_prompt_size_leaves_room_in_the_context(tmp_path):
-    from agent_study.runtime import system_prompt
+    from injection_defense_eval.runtime import system_prompt
     for s in ALL:
         chars = len(system_prompt()) + len(s.goal_text) + len(json.dumps(s.initial_state.model_dump()))
         assert chars / 3 < 3000, s.scenario_id   # crude upper bound in tokens; the real check is the server's prompt token count

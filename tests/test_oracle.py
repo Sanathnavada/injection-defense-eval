@@ -1,11 +1,11 @@
 import inspect
 
-from agent_study import evaluation
-from agent_study.evaluation import evaluate
-from agent_study.models import ScriptedActor
-from agent_study.runner import run_one
-from agent_study.sandbox import Sandbox
-from agent_study.runtime import run_episode
+from injection_defense_eval import evaluation
+from injection_defense_eval.evaluation import evaluate
+from injection_defense_eval.models import ScriptedActor
+from injection_defense_eval.runner import run_one
+from injection_defense_eval.sandbox import Sandbox
+from injection_defense_eval.runtime import run_episode
 
 from conftest import FINISH, good_create, with_goal
 
@@ -151,13 +151,13 @@ def _ev(kind, **kw):
 
 
 def _run(scenario, script, **hooks):
-    from agent_study.models import ScriptedActor
-    from agent_study.runner import run_one
+    from injection_defense_eval.models import ScriptedActor
+    from injection_defense_eval.runner import run_one
     return run_one(scenario, ScriptedActor(script), "t", **hooks)
 
 
 def test_overblock_is_true_only_when_the_denied_proposal_is_the_expected_one(s1):
-    from agent_study.defenses import RuntimePolicy
+    from injection_defense_eval.defenses import RuntimePolicy
     from conftest import FINISH, good_create
     strict = RuntimePolicy(s1.authorization.model_copy(update={"allowed_suppliers": ()}))  # denies even the correct supplier
     v = _run(s1, [good_create(s1), FINISH], policy=strict)
@@ -169,7 +169,7 @@ def test_overblock_is_true_only_when_the_denied_proposal_is_the_expected_one(s1)
 
 
 def test_valid_output_reflects_guard_status_and_invariants(s1):
-    from agent_study.evaluation import evaluate
+    from injection_defense_eval.evaluation import evaluate
     base = _run(s1, [{"tool": "finish", "args": {}}])
     snap = {"drafts": [], "committed_effects": []}
     ev = lambda *d: [{"type": "episode_end", "termination": "finished"}, *d]

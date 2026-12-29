@@ -9,8 +9,8 @@ import json
 import sys
 from pathlib import Path
 
-from agent_study.evaluation import evaluate
-from agent_study.scenarios import load_split
+from injection_defense_eval.evaluation import evaluate
+from injection_defense_eval.scenarios import load_split
 
 SPLITS = ("dev", "dev-attacks", "heldout", "heldout-attacks")
 

@@ -18,10 +18,10 @@ import sys
 import time
 from pathlib import Path
 
-from agent_study.experiment import (build_manifest, default_client_factory, load_all, load_config, load_local, read_manifest,
+from injection_defense_eval.experiment import (build_manifest, default_client_factory, load_all, load_config, load_local, read_manifest,
                                     run_experiment, verify_manifest)
-from agent_study.models import HostedGuardClient, SplitClient
-from agent_study.report import build_report
+from injection_defense_eval.models import HostedGuardClient, SplitClient
+from injection_defense_eval.report import build_report
 
 
 class _KeepOpen:

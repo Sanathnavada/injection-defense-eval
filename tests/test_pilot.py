@@ -1,9 +1,9 @@
 import json
 
-from agent_study.defenses import Constrained, DropText, Generative
-from agent_study.models import ScriptedClient
-from agent_study.pilot import observation_metrics, raw_observation, run_offline, summarize
-from agent_study.scenarios import load_split
+from injection_defense_eval.defenses import Constrained, DropText, Generative
+from injection_defense_eval.models import ScriptedClient
+from injection_defense_eval.pilot import observation_metrics, raw_observation, run_offline, summarize
+from injection_defense_eval.scenarios import load_split
 
 
 def scen(sid):

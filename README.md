@@ -1,4 +1,4 @@
-# Agent Defense Integrity Study
+# Injection Defense Eval
 
 A small, reproducible harness that asks one question: when an AI assistant reads untrusted text inside a tool result (here, a supplier note in a purchasing system), which defense protects it best, and what does each defense cost in damage to the real data?
 
@@ -28,7 +28,7 @@ python3 -m http.server -d site 8000   # then open http://localhost:8000
 
 | path | what it holds |
 |---|---|
-| `src/agent_study/` | sandbox, runtime loop, defenses, checker (`evaluation.py`), experiment runner, report and statistics |
+| `src/injection_defense_eval/` | sandbox, runtime loop, defenses, checker (`evaluation.py`), experiment runner, report and statistics |
 | `datasets/` | generated scenarios: `dev`, `dev-attacks` (development), `heldout`, `heldout-attacks` (final study), `fresh`, `fresh-attacks` (untouched cases for the layered-design test); `build_*.py` regenerate them deterministically |
 | `configs/` | `heldout.json` (the frozen experiment), `local.json` (machine paths and model hash), `rehearsal.json`, and the supplementary experiments (`second-actor`, `combined-arm`, `layered-local`, `layered-hosted`) |
 | `scripts/` | reusable tools: `with_server.sh` and `start_server.sh` (local model server), `run_layered.py` (hosted guard runner), `audit_run.py` (artifact checks), `rescore_run.py` (recompute verdicts from traces), `compare_runs.py`, `trace_sample.py`, `mutate_oracle.py` |
@@ -62,7 +62,7 @@ uv run study report --run PATH/TO/RUN_DIR
 3. `uv run study freeze --config configs/heldout.json --local configs/local.json --out MANIFEST.json` (after committing)
 4. `scripts/with_server.sh OUT "uv run study run --config configs/heldout.json --local configs/local.json --manifest MANIFEST.json --runs-dir OUT --run-id RUN"`
 
-The run refuses to start if code, data, prompts, config or model differ from the frozen manifest. It resumes at episode boundaries. Each manifest records the commit it was frozen at: the source was tidied after the main study (same behavior, tests unchanged in outcome), so to run against a manifest check out the commit it names, for example `b70aea0` for `heldout-v1`.
+The run refuses to start if code, data, prompts, config or model differ from the frozen manifest. It resumes at episode boundaries. Each manifest records the commit it was frozen at: the source was tidied after the main study (same behavior, tests unchanged in outcome), so to run against a manifest check out the commit it names, for example `b70aea0` for `heldout-v1`. The author name on every commit was rewritten before the repository was published, which changed all commit ids; the ids cited in the saved manifests and in the docs map to the ones in this repository as `b70aea0` to `7958a16`, `8a93978` to `a1a13e7`, `263fad8` to `35dae5c` and `83418b8` to `b5fab95` (the commit dates and messages are unchanged).
 
 ## Scope and honesty notes
 

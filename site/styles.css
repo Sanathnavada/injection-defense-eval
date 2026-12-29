@@ -1,4 +1,4 @@
-/* Agent Integrity demo. Neutral paper, one accent (blue), fixed semantic colors:
+/* Injection Defense Eval demo. Neutral paper, one accent (blue), fixed semantic colors:
    red = hidden instruction or harm, amber = a needed fact lost, green = correct. Color is never the only cue. */
 :root {
   --paper: #F5F4F0; --surface: #FFFFFF; --ink: #14161A; --ink-2: #3A3F47; --muted: #5B616B;

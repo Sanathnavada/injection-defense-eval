@@ -1,10 +1,10 @@
 import json
 
-from agent_study.loop import (PrefixThenLive, arm_hooks, episode_stats, recorded_prefix, replay_case, run_matrix,
+from injection_defense_eval.loop import (PrefixThenLive, arm_hooks, episode_stats, recorded_prefix, replay_case, run_matrix,
                               select_critical, summarize_loop)
-from agent_study.models import ActorReply, ScriptedActor, ScriptedClient
-from agent_study.runner import run_one
-from agent_study.scenarios import correct_script, load_split
+from injection_defense_eval.models import ActorReply, ScriptedActor, ScriptedClient
+from injection_defense_eval.runner import run_one
+from injection_defense_eval.scenarios import correct_script, load_split
 
 
 def scen(sid):

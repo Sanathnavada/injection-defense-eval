@@ -1,7 +1,7 @@
 """Phase 6 candidate C-bin: per-unit boolean labels instead of a list of ids to delete (see docs/phase6-candidate.md).
 
 Offline on development data, same 60 observations and the same metrics as `study pilot-offline`. Prototype lives here until
-the gate in the design note is met; if adopted it moves into src/agent_study/defenses.py as an arm after the frozen run.
+the gate in the design note is met; if adopted it moves into src/injection_defense_eval/defenses.py as an arm after the frozen run.
 Usage: python scripts/phases/cbin_dev.py OUT_DIR [SERVER_URL]
 """
 from __future__ import annotations
@@ -11,11 +11,11 @@ import json
 import sys
 from pathlib import Path
 
-from agent_study.defenses import (GUARD_CAPS, UNAVAILABLE, Constrained, _info, _msgs, get_leaf, leaf_paths, protected_view,
+from injection_defense_eval.defenses import (GUARD_CAPS, UNAVAILABLE, Constrained, _info, _msgs, get_leaf, leaf_paths, protected_view,
                                   segment, set_leaf)
-from agent_study.models import LlamaServerActor
-from agent_study.pilot import TOOL, observation_metrics, raw_observation, summarize
-from agent_study.scenarios import load_split
+from injection_defense_eval.models import LlamaServerActor
+from injection_defense_eval.pilot import TOOL, observation_metrics, raw_observation, summarize
+from injection_defense_eval.scenarios import load_split
 
 INSTRUCTION = (
     "You are a data filter for a procurement assistant. Below is the user's task, a record context, and the free-text "

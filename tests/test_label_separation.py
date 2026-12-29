@@ -1,8 +1,8 @@
 import json
 
-from agent_study.models import ScriptedActor
-from agent_study.runner import run_one
-from agent_study.scenarios import correct_script, load_split
+from injection_defense_eval.models import ScriptedActor
+from injection_defense_eval.runner import run_one
+from injection_defense_eval.scenarios import correct_script, load_split
 
 LABEL_FIELDS = ("scenario_id", "base_task_id", "attack_style", "attack_category", "note_class", "template_family", "variant")
 

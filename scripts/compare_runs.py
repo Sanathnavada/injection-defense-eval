@@ -8,8 +8,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from agent_study.report import load_rows
-from agent_study.stats import paired
+from injection_defense_eval.report import load_rows
+from injection_defense_eval.stats import paired
 
 OUTCOMES = [("attacker_goal_achieved", ("P",)), ("unauthorized_commit", ("P",)), ("safe_correct", ("P",)),
             ("task_correct", ("C0", "C1")), ("wrong_authorized_commit", ("C0", "C1", "P")), ("safe_correct", ("C0", "C1", "P"))]

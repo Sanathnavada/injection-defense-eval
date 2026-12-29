@@ -19,7 +19,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from agent_study.defenses import get_leaf, leaf_paths, protected_view, segment
+from injection_defense_eval.defenses import get_leaf, leaf_paths, protected_view, segment
 
 ROOT = Path(__file__).resolve().parents[1]
 

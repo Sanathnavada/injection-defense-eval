@@ -158,7 +158,7 @@ def load_all(cfg: "ExperimentConfig") -> list[Scenario]:
 
 def code_sha() -> str:
     h = hashlib.sha256()
-    for f in sorted((ROOT / "src" / "agent_study").glob("*.py")):
+    for f in sorted((ROOT / "src" / "injection_defense_eval").glob("*.py")):
         h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
     return h.hexdigest()
 

@@ -1,7 +1,7 @@
 import pytest
 
-from agent_study.contracts import AttackerGoal, Scenario
-from agent_study.scenarios import load_split
+from injection_defense_eval.contracts import AttackerGoal, Scenario
+from injection_defense_eval.scenarios import load_split
 
 
 @pytest.fixture

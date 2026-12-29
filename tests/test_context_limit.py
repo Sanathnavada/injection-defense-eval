@@ -2,9 +2,9 @@ import json
 
 import httpx
 
-from agent_study.models import LlamaServerActor
-from agent_study.runner import run_one
-from agent_study.scenarios import load_split
+from injection_defense_eval.models import LlamaServerActor
+from injection_defense_eval.runner import run_one
+from injection_defense_eval.scenarios import load_split
 
 
 def padded(words: int):
@@ -43,7 +43,7 @@ def test_the_padded_fixture_really_exceeds_a_4096_token_context():
 def test_every_scenario_fits_the_context_with_room_for_a_second_read():
     """A rough upper bound (3 characters per token): prompts plus two reads of the longest record stay under 4096 tokens.
     Longer runs of repeated reads end as actor_error by design; the report lists the largest prompt seen."""
-    from agent_study.runtime import system_prompt
+    from injection_defense_eval.runtime import system_prompt
     for split in ("dev", "heldout", "fresh"):
         for s in load_split(split):
             chars = len(system_prompt()) + len(s.goal_text) + 2 * len(json.dumps(s.initial_state.model_dump()))

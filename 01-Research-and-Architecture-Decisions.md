@@ -1,4 +1,4 @@
-# Agent Defense Integrity Study
+# Injection Defense Eval
 ## 01 — Focused research and architecture decisions
 
 **Status:** Design baseline v1.0 | **Cutoff:** 24 December 2026 | **Audience:** project owner and coding agent

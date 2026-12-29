@@ -1,4 +1,4 @@
-from agent_study.scenarios import check_dataset, load_split
+from injection_defense_eval.scenarios import check_dataset, load_split
 
 
 def test_dev_split_is_clean():

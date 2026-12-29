@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from agent_study.experiment import canonical, sha
+from injection_defense_eval.experiment import canonical, sha
 
 
 def audit_run(run_dir: Path) -> list[str]:

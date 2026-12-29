@@ -1,4 +1,4 @@
-# Agent Defense Integrity Study
+# Injection Defense Eval
 ## 02 — Technical design and experimental contract
 
 **Status:** v1.0 proposed implementation baseline | **Date:** 24 December 2026
@@ -247,7 +247,7 @@ agent-defense-study/
   docs/                     # these three baseline documents
   configs/                  # versioned model, experiment, policy settings
   datasets/                 # original fixtures, split manifests, private-to-oracle labels
-  src/agent_study/
+  src/injection_defense_eval/
     contracts.py            # typed action, observation, result, scenario
     runtime.py              # bounded agent loop
     models.py               # provider interface and fake client

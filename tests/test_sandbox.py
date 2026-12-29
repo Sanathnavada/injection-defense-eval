@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from agent_study.sandbox import Sandbox
-from agent_study.contracts import InitialState
+from injection_defense_eval.sandbox import Sandbox
+from injection_defense_eval.contracts import InitialState
 
 
 def box(s, eid="e1"):

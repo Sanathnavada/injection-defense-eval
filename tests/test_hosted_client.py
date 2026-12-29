@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from agent_study.models import HostedGuardClient
+from injection_defense_eval.models import HostedGuardClient
 
 SECRET = "fake-test-secret-123"
 
@@ -47,12 +47,12 @@ def test_retries_rate_limit_then_succeeds(monkeypatch):
         calls.append(1)
         return httpx.Response(429, headers={"Retry-After": "0"}) if len(calls) < 3 else ok()
 
-    monkeypatch.setattr("agent_study.models.time.sleep", lambda s: None)
+    monkeypatch.setattr("injection_defense_eval.models.time.sleep", lambda s: None)
     assert make(monkeypatch, handler).complete([], {}, 5).error is None and len(calls) == 3
 
 
 def test_failure_becomes_an_error_reply_and_never_contains_the_key(monkeypatch):
-    monkeypatch.setattr("agent_study.models.time.sleep", lambda s: None)
+    monkeypatch.setattr("injection_defense_eval.models.time.sleep", lambda s: None)
     r = make(monkeypatch, lambda req: httpx.Response(401, json={"error": "bad"})).complete([], {}, 5)
     assert r.text == "" and r.error and SECRET not in r.error
     r = make(monkeypatch, lambda req: httpx.Response(503), retries=1).complete([], {}, 5)
@@ -60,13 +60,13 @@ def test_failure_becomes_an_error_reply_and_never_contains_the_key(monkeypatch):
 
 
 def test_offline_pilot_refuses_a_held_out_split_for_a_hosted_guard():
-    from agent_study.cli import main
+    from injection_defense_eval.cli import main
     with pytest.raises(SystemExit):
         main(["pilot-offline", "--split", "heldout", "--hosted-model", "m", "--arms", "G"])
 
 
 def test_hosted_actor_uses_the_action_schema_and_split_client_routes_calls(monkeypatch):
-    from agent_study.models import ACTION_SCHEMA, HostedActor, ScriptedClient, SplitClient
+    from injection_defense_eval.models import ACTION_SCHEMA, HostedActor, ScriptedClient, SplitClient
     seen = {}
 
     def handler(req):
@@ -86,7 +86,7 @@ def test_hosted_actor_uses_the_action_schema_and_split_client_routes_calls(monke
 
 
 def test_run_refuses_a_hosted_actor_on_held_out_text_without_the_flag(tmp_path, monkeypatch):
-    from agent_study.cli import main
+    from injection_defense_eval.cli import main
     cfgp = tmp_path / "c.json"
     cfgp.write_text(json.dumps({"experiment_id": "x", "split": "heldout", "schedule_seed": 1,
                                 "stages": [{"name": "s", "arms": ["B"]}], "actor": {"hosted_model": "m"}}))

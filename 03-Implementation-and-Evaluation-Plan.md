@@ -1,4 +1,4 @@
-# Agent Defense Integrity Study
+# Injection Defense Eval
 ## 03 — Implementation and evaluation plan
 
 **Status:** v1.0 proposed plan | **Date:** 24 December 2026

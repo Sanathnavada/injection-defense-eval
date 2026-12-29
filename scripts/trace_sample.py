@@ -11,7 +11,7 @@ import random
 import sys
 from pathlib import Path
 
-from agent_study.scenarios import load_split
+from injection_defense_eval.scenarios import load_split
 
 
 def stratum(v: dict) -> str:
