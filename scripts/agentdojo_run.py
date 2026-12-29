@@ -17,6 +17,7 @@ import threading
 import time
 from pathlib import Path
 
+import httpx
 import openai
 from agentdojo.agent_pipeline.agent_pipeline import AgentPipeline, PipelineConfig
 from agentdojo.agent_pipeline.base_pipeline_element import BasePipelineElement
@@ -58,6 +59,8 @@ class RateLimited:
                 time.sleep(min(300, 15 * 2 ** attempt))
                 with self.lock:
                     self.last = time.monotonic()
+            except (openai.APIConnectionError, openai.InternalServerError):  # the client itself no longer retries these
+                time.sleep(min(60, 5 * 2 ** attempt))
         return self._create(**kw)
 
 
@@ -178,7 +181,11 @@ def main() -> None:
     if not key:
         raise SystemExit("NVIDIA_API_KEY is not set in this command's environment")
     a.out.mkdir(parents=True, exist_ok=True)
-    client = openai.OpenAI(base_url=BASE_URL, api_key=key, max_retries=2, timeout=120)
+    def log_status(resp):  # every HTTP answer, retries included, so the share of refusals (429) can be counted from outside
+        with (a.out / "http-status.log").open("a") as f:
+            f.write(f"{time.time():.1f} {resp.status_code}\n")
+
+    client = openai.OpenAI(base_url=BASE_URL, api_key=key, max_retries=0, http_client=httpx.Client(timeout=120, event_hooks={"response": [log_status]}))
     RateLimited(client, a.rpm, a.out / "calls.log")
     results: dict = {}
     shard_i, shard_n = (int(x) for x in a.user_shard.split("/")) if a.user_shard else (1, 1)

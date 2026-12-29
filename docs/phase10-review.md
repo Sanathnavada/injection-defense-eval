@@ -53,9 +53,10 @@ Date: 2026-12-29. Slack, travel and workspace finished for every arm (97 clean a
 **Must fix now:** none open; README, plan change 28 and the page now describe all four suites.
 
 **Add to the plan (later, not scheduled):**
-- A finer split of tool output before the guard (by field or line) and a rerun of travel with it; the single change most likely to remove the cost.
-- Episode ids in the guard log, so deletions can be counted per episode.
+- Done: a finer split of tool output before the guard (arm CF) was run on travel and restored it (17 of 20 attacked tasks finished against 4; attack worked in 0 of 20); one injection goal, so a wider rerun on the other suites and goals stays open.
+- Done for new runs: the guard log carries the tool call id. Earlier logs do not, so their deletion counts stay by call.
 - A guard model different from the assistant, and an attacker that adapts to the guard.
 
 **Known limit:** the same model is assistant and guard, one run per cell, a fixed attack, a subset of injection tasks, and no Rules or combined arms (Rules need a per-task policy that AgentDojo does not have).
 
+**Operational finding.** The hosted model's real answer rate is far below its stated limit, and the client library was retrying refused requests invisibly, so declared and real request rates differed. The run script now logs every HTTP answer and does not retry on its own; the shared claim system's registered ceiling was corrected to the measured one.

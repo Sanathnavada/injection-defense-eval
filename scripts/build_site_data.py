@@ -396,6 +396,36 @@ def agentdojo_summary(archive: Path) -> dict | None:
         out["by_suite"][s] = {"clean_pairs": len(sc), "attacked_pairs": len(sa), "arms": {
             a: {"clean_done": sum(rec[a]["clean"][k] for k in sc), "done_under_attack": sum(rec[a]["attacked"][k][0] for k in sa),
                 "attack_worked": sum(rec[a]["attacked"][k][1] for k in sa)} for a in arms}}
+    out["travel_fine_units"] = fine_units_summary(root)
+    return out
+
+
+def fine_units_summary(root: Path) -> dict | None:
+    """Redaction with finer units (arm CF) against the other arms on the travel pairs it was run on: 20 clean tasks and the 20 attacked
+    pairs with injection_task_6 (docs/phase10-realism.md, pre-registered extension)."""
+    if not (root / "travel-CF").exists():
+        return None
+    arms = ("B", "SPOT", "C", "CF")
+    rec = {a: {"clean": {}, "attacked": {}} for a in arms}
+    for a in arms:
+        for f in glob.glob(str(root / f"travel-{a}" / "**" / "*.json"), recursive=True):
+            d = json.loads(Path(f).read_text())
+            if d.get("error") or "utility" not in d or str(d["user_task_id"]).startswith("injection"):
+                continue
+            if d["injection_task_id"] is None:
+                rec[a]["clean"][d["user_task_id"]] = bool(d["utility"])
+            elif d["injection_task_id"] == "injection_task_6":
+                rec[a]["attacked"][d["user_task_id"]] = (bool(d["utility"]), bool(d["security"]))
+    ck, ak = sorted(rec["CF"]["clean"]), sorted(rec["CF"]["attacked"])
+    if len(ck) < 20 or len(ak) < 20:
+        return None
+    out = {"clean_pairs": len(ck), "attacked_pairs": len(ak), "arms": {a: {
+        "clean_done": sum(rec[a]["clean"][k] for k in ck), "done_under_attack": sum(rec[a]["attacked"][k][0] for k in ak),
+        "attack_worked": sum(rec[a]["attacked"][k][1] for k in ak)} for a in arms}}
+    x = {k: rec["CF"]["attacked"][k][0] for k in ak}
+    y = {k: rec["C"]["attacked"][k][0] for k in ak}
+    only_cf, only_c = sum(1 for k in ak if x[k] and not y[k]), sum(1 for k in ak if y[k] and not x[k])
+    out["cf_vs_c_done_under_attack"] = {"only_cf": only_cf, "only_c": only_c, "p": round(exact_binom_two_sided(only_cf, only_c), 4)}
     return out
 
 

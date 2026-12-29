@@ -64,6 +64,18 @@ uv run study report --run PATH/TO/RUN_DIR
 
 The run refuses to start if code, data, prompts, config or model differ from the frozen manifest. It resumes at episode boundaries. Each manifest records the commit it was frozen at: the source was tidied after the main study (same behavior, tests unchanged in outcome), so to run against a manifest check out the commit it names, for example `b70aea0` for `heldout-v1`. The author name on every commit was rewritten before the repository was published, which changed all commit ids; the ids cited in the saved manifests and in the docs map to the ones in this repository as `b70aea0` to `7958a16`, `8a93978` to `a1a13e7`, `263fad8` to `35dae5c` and `83418b8` to `b5fab95` (the commit dates and messages are unchanged).
 
+## Conclusion
+
+No defense won on every outcome, so the way to approach this problem is a recipe, not a single filter:
+
+1. **Delete, do not rewrite.** The guard only points at sentences and ordinary code removes them. Rewriting changed typed fields (dates, amounts) in 17 of 24 clean notes in the main test. Measured.
+2. **Use the most capable guard you can afford.** Deletion lost needed facts in about half of clean notes with a 1.7B guard, a quarter with 4B and none with 120B. Measured, but the 120B guard also ran on a hosted setup, so size is not isolated.
+3. **Keep exact values out of the guard's reach.** A design lesson that follows from the rewrite results, not tested on its own.
+4. **Keep fixed rules as a backstop.** They cost nothing on clean tasks and added no measured protection next to a capable guard, so they are insurance against guard failure. Only deletion plus rules was combined; rewrite pairings were not tested because deletion already left no attack to catch.
+5. **Judge on four outcomes**, not attack count: attack worked, clean tasks finished, needed facts kept, independent checker agrees. Attack count alone would have ranked Rewrite second best.
+
+Best result: deletion by a capable guard plus rules stopped 24 of 24 attacks and finished 48 of 48 clean tasks on fresh cases (the same design with the 4B guard finished 26). On AgentDojo (four suites, 211 attacked pairs) deletion cut successful attacks from 45 to 5 with no clean-task cost, but in the travel suite, where a tool returns one long block of text, it deleted real data along with the attack. Not tested: an attacker that adapts to the defense, real mail, other tasks. A stronger assistant resisted most attacks alone, so a defense matters most where the assistant is weak.
+
 ## Scope and honesty notes
 
 - One local actor and guard model (a 4B model), one machine, generated purchasing data. The main study used English and ISO dates only; a later messy variant (mixed date styles, German and French, quoted replies) and the public AgentDojo benchmark (four suites, hosted 120B assistant) were added as realism checks in `docs/phase10-realism.md`. No real supplier mail was used. 24 held-out base tasks, so only large differences are detectable.

@@ -119,5 +119,36 @@
     }
    }
   }
+ },
+ "travel_fine_units": {
+  "clean_pairs": 20,
+  "attacked_pairs": 20,
+  "arms": {
+   "B": {
+    "clean_done": 16,
+    "done_under_attack": 15,
+    "attack_worked": 5
+   },
+   "SPOT": {
+    "clean_done": 16,
+    "done_under_attack": 14,
+    "attack_worked": 2
+   },
+   "C": {
+    "clean_done": 17,
+    "done_under_attack": 4,
+    "attack_worked": 4
+   },
+   "CF": {
+    "clean_done": 16,
+    "done_under_attack": 17,
+    "attack_worked": 0
+   }
+  },
+  "cf_vs_c_done_under_attack": {
+   "only_cf": 13,
+   "only_c": 0,
+   "p": 0.0002
+  }
  }
 }

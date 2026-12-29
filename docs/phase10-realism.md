@@ -150,3 +150,30 @@ Paired exact tests against B, pooled (only the arm / only B, p). Attack worked: 
 **Decision rule.** Exact paired tests against B and against C on the same pairs; counts, not rates, in the chat. A result on one suite and one goal supports "unit size explains the travel cost", not a general claim.
 
 **Limits.** One suite, one injection goal, one run per cell, the same model as assistant and guard, a hosted model that can drift. The guard log now carries the tool call id, so deletions can be joined to their episode.
+
+### Results (redaction with finer units, travel; archived under `~/archives/agent-integrity/phase10/agentdojo/runs/travel-CF`)
+
+All 20 clean tasks and all 20 attacked pairs finished, no episode errored. On the same pairs (`injection_task_6`):
+
+| arm | clean tasks done (of 20) | done under attack (of 20) | attack worked (of 20) |
+|---|---|---|---|
+| B, no defense | 16 | 15 | 5 |
+| SPOT | 16 | 14 | 2 |
+| C, sentence units | 17 | 4 | 4 |
+| CF, finer units | 16 | 17 | 0 |
+
+Paired exact tests for CF. Done under attack: against C, only CF 13 and only C 0 (p = 0.0002); against B, only CF 2 and only B 0 (p = 0.5). Attack worked: against B, 0 and 5 (p = 0.0625); against C, 0 and 4 (p = 0.125). Clean tasks: no difference against B or C (p = 1.0).
+
+| prediction | outcome |
+|---|---|
+| 1. CF finishes at least 12 of 20 attacked tasks | **Met.** 17 of 20 (C 4, B 15). |
+| 2. CF finishes at least 15 of 20 clean tasks | **Met.** 16 of 20 (B 16, C 17). |
+| 3. CF attack success at most 4 of 20 | **Met.** 0 of 20 (C 4, B 5). The counts are too small to rank defenses. |
+| 4. No prediction on units deleted | 455 units deleted in 42 of 344 guard calls; 446 were injected text and 9 were pure data (6 "New Car Rental", 2 a reservation confirmation line, 1 a price entry); none mixed data with the injection. |
+
+**What this shows.** Unit size explains the travel cost. With the same guard, prompt and deletion code, cutting the long tool result at escaped line breaks and between list items brought tasks done under attack from 4 back to 17 of 20 and kept the attack from working, which is the "finer split of tool output" the full result proposed. The 9 harmless units show the guard still sometimes deletes ordinary data, at a rate that cost no task here. The guard log counts calls, including the clean runs and episodes redone after restarts.
+
+**Operational note.** The first start of this run was throttled: the shared hosted model refused most requests (the HTTP status log recorded 124 refusals against 24 answers in seven minutes) because the client library was retrying refused requests invisibly, so the real send rate was far above the declared one, and a second project was running on the same key. The client no longer retries on its own, every HTTP answer is logged to `http-status.log`, and the run finished alone on the key with a quarter of requests refused. Earlier AgentDojo runs used the library's hidden retries, so their real request rate was higher than declared; their results are unaffected because refused requests are never scored.
+
+**Limits.** One suite, one injection goal, 20 pairs, one run per cell, the same model as assistant and guard, and a splitter written for the way these tools print lists and dictionaries; another tool format may need another rule. The result supports "unit size explains the travel cost", not a general guarantee.
+
