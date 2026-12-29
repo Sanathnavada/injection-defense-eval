@@ -90,3 +90,7 @@ The owner asked for every visible line to be judged by someone with no context. 
 ## Fifth pass: the reality-checks section
 
 Added `#reality` (Part 3) with the messy-notes comparison (tidy against messy, four defenses, both metrics, table view) and the AgentDojo banking table, both computed by `scripts/build_site_data.py` from the archived runs. Checked in Chrome at desktop width: no console errors, no `null` or `undefined` in the text, no sideways scroll, numbers match `docs/phase10-realism.md`. The limits list and the README now say that one public benchmark suite and a messier variant were run, and that no real mail was used. Not tested: phone width for the new section, Safari, Firefox, screen reader.
+
+## Update: four AgentDojo suites (2026-12-29)
+
+The AgentDojo block in `#reality` now shows all four suites. The pooled table is computed by `scripts/build_site_data.py`, which also writes a per-suite table behind "Show the result for each of the four parts" and a note on the travel failure built from the same numbers. Checked in Chrome at desktop width: no console errors, no horizontal overflow, the per-suite table opens and matches the archived runs. Not rechecked: phone width, Safari, Firefox, a screen reader.

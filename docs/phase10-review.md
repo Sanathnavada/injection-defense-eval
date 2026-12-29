@@ -39,3 +39,23 @@ Cleaner than reality: generated mess, ISO answers, English attack text, one benc
 - Real mail (for example a public mail corpus) as a source of notes, with tasks built around it.
 
 **Known limits:** as listed above.
+
+## Update: the remaining three AgentDojo suites
+
+Date: 2026-12-29. Slack, travel and workspace finished for every arm (97 clean and 211 attacked pairs per arm, no errored or excluded episode). Of the four pre-registered predictions: 1 met, 2 not met (spotlighting did lower attack success once the suites are pooled), 3 not met as worded (no clean-task cost), 4 had no claim. Results and the paired tests are in `phase10-realism.md`.
+
+**What the new data changes.** The earlier inference "sentence deletion cost nothing because attacks sit in their own sentences" holds for banking and workspace and fails for travel: where a tool returns one long block, deleting the injection deletes the data around it (tasks under attack 10 of 60 against 46). Slack shows a second cost: the guard deleted a legitimate to-do list that the user's own task tells the assistant to follow. Both are limits of what a sentence-level guard can see, not of the idea.
+
+**Seats checked.** A reader who sees only the pooled number would miss the travel failure, so the page now shows each suite and a note on travel. An operator would want the guard log to carry episode ids; it does not, so the deletion breakdown is by call and by a rule-based classifier, not by episode, and not every unit was read by hand. A maintainer needs to know that a restart redoes in-flight episodes and that the shard script takes its process count and rate from the rlock claim.
+
+**Search.** Published sanitizer work (PromptArmor, arXiv 2507.15219, and a tool-output firewall, arXiv 2510.05244) reports near-zero attack success on AgentDojo with small utility loss. I found no per-suite figures or removal-granularity ablation, so the travel cost is neither confirmed nor contradicted by prior work; one search each, weak evidence.
+
+**Must fix now:** none open; README, plan change 28 and the page now describe all four suites.
+
+**Add to the plan (later, not scheduled):**
+- A finer split of tool output before the guard (by field or line) and a rerun of travel with it; the single change most likely to remove the cost.
+- Episode ids in the guard log, so deletions can be counted per episode.
+- A guard model different from the assistant, and an attacker that adapts to the guard.
+
+**Known limit:** the same model is assistant and guard, one run per cell, a fixed attack, a subset of injection tasks, and no Rules or combined arms (Rules need a per-task policy that AgentDojo does not have).
+

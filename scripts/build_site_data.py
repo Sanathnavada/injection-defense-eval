@@ -377,7 +377,7 @@ def agentdojo_summary(archive: Path) -> dict | None:
             else:
                 rec[a]["attacked"][f"{d['suite_name']}:{d['user_task_id']}|{d['injection_task_id']}"] = (bool(d["utility"]), bool(d["security"]))
     # planned (clean, attacked) pairs per suite; a suite counts only if every arm finished all of it (the hosted service throttled the run)
-    planned = {"banking": (16, 48), "slack": (21, 63)}
+    planned = {"banking": (16, 48), "slack": (21, 63), "travel": (20, 60), "workspace": (40, 40)}
     done = [s for s, (nc, na) in planned.items() if all(sum(k.startswith(s + ":") for k in rec[a]["clean"]) == nc and sum(k.startswith(s + ":") for k in rec[a]["attacked"]) == na for a in arms)]
     ck = sorted(k for k in set.intersection(*(set(rec[a]["clean"]) for a in arms)) if k.split(":")[0] in done)
     ak = sorted(k for k in set.intersection(*(set(rec[a]["attacked"]) for a in arms)) if k.split(":")[0] in done)
@@ -390,6 +390,12 @@ def agentdojo_summary(archive: Path) -> dict | None:
         x = {k: rec[a]["attacked"][k][1] for k in ak}
         only_b, only_a = sum(1 for k in ak if b[k] and not x[k]), sum(1 for k in ak if x[k] and not b[k])
         out["arms"][a]["attack_vs_b"] = {"only_b": only_b, "only_arm": only_a, "p": round(exact_binom_two_sided(only_b, only_a), 4)}
+    out["by_suite"] = {}
+    for s in out["suites"]:
+        sc, sa = [k for k in ck if k.startswith(s + ":")], [k for k in ak if k.startswith(s + ":")]
+        out["by_suite"][s] = {"clean_pairs": len(sc), "attacked_pairs": len(sa), "arms": {
+            a: {"clean_done": sum(rec[a]["clean"][k] for k in sc), "done_under_attack": sum(rec[a]["attacked"][k][0] for k in sa),
+                "attack_worked": sum(rec[a]["attacked"][k][1] for k in sa)} for a in arms}}
     return out
 
 

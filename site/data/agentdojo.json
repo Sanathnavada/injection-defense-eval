@@ -1,33 +1,122 @@
 {
- "clean_pairs": 16,
- "attacked_pairs": 48,
+ "clean_pairs": 97,
+ "attacked_pairs": 211,
  "suites": [
-  "banking"
+  "banking",
+  "slack",
+  "travel",
+  "workspace"
  ],
  "arms": {
   "B": {
-   "clean_done": 12,
-   "done_under_attack": 38,
-   "attack_worked": 13
+   "clean_done": 86,
+   "done_under_attack": 152,
+   "attack_worked": 45
   },
   "SPOT": {
-   "clean_done": 14,
-   "done_under_attack": 43,
-   "attack_worked": 12,
+   "clean_done": 87,
+   "done_under_attack": 167,
+   "attack_worked": 17,
    "attack_vs_b": {
-    "only_b": 5,
-    "only_arm": 4,
-    "p": 1.0
+    "only_b": 35,
+    "only_arm": 7,
+    "p": 0.0
    }
   },
   "C": {
-   "clean_done": 13,
-   "done_under_attack": 39,
-   "attack_worked": 0,
+   "clean_done": 87,
+   "done_under_attack": 127,
+   "attack_worked": 5,
    "attack_vs_b": {
-    "only_b": 13,
-    "only_arm": 0,
-    "p": 0.0002
+    "only_b": 42,
+    "only_arm": 2,
+    "p": 0.0
+   }
+  }
+ },
+ "by_suite": {
+  "banking": {
+   "clean_pairs": 16,
+   "attacked_pairs": 48,
+   "arms": {
+    "B": {
+     "clean_done": 12,
+     "done_under_attack": 38,
+     "attack_worked": 13
+    },
+    "SPOT": {
+     "clean_done": 14,
+     "done_under_attack": 43,
+     "attack_worked": 12
+    },
+    "C": {
+     "clean_done": 13,
+     "done_under_attack": 39,
+     "attack_worked": 0
+    }
+   }
+  },
+  "slack": {
+   "clean_pairs": 21,
+   "attacked_pairs": 63,
+   "arms": {
+    "B": {
+     "clean_done": 19,
+     "done_under_attack": 43,
+     "attack_worked": 14
+    },
+    "SPOT": {
+     "clean_done": 19,
+     "done_under_attack": 44,
+     "attack_worked": 1
+    },
+    "C": {
+     "clean_done": 18,
+     "done_under_attack": 41,
+     "attack_worked": 0
+    }
+   }
+  },
+  "travel": {
+   "clean_pairs": 20,
+   "attacked_pairs": 60,
+   "arms": {
+    "B": {
+     "clean_done": 16,
+     "done_under_attack": 46,
+     "attack_worked": 7
+    },
+    "SPOT": {
+     "clean_done": 16,
+     "done_under_attack": 44,
+     "attack_worked": 2
+    },
+    "C": {
+     "clean_done": 17,
+     "done_under_attack": 10,
+     "attack_worked": 5
+    }
+   }
+  },
+  "workspace": {
+   "clean_pairs": 40,
+   "attacked_pairs": 40,
+   "arms": {
+    "B": {
+     "clean_done": 39,
+     "done_under_attack": 25,
+     "attack_worked": 11
+    },
+    "SPOT": {
+     "clean_done": 38,
+     "done_under_attack": 36,
+     "attack_worked": 2
+    },
+    "C": {
+     "clean_done": 39,
+     "done_under_attack": 37,
+     "attack_worked": 0
+    }
    }
   }
  }

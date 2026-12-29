@@ -49,6 +49,8 @@ class RateLimited:
             if wait > 0:
                 time.sleep(wait)
             self.last = time.monotonic()
+        with self.log.open("a") as f:  # one timestamp per call, so the real request rate of all processes can be counted
+            f.write(f"{time.time():.1f}\n")
         for attempt in range(12):  # a 429 means the shared limit was hit: wait longer each time instead of ending the run
             try:
                 return self._create(**kw)
@@ -165,6 +167,7 @@ def main() -> None:
     ap.add_argument("--injection-tasks", type=int, default=3)
     ap.add_argument("--user-limit", type=int, default=0, help="smoke runs: only the first N user tasks")
     ap.add_argument("--rpm", type=float, default=35)
+    ap.add_argument("--user-shard", default="", help="I/N: run only every N-th user task starting at I (1-based), so one arm and suite can use N processes")
     a = ap.parse_args()
     key = os.environ.get("NVIDIA_API_KEY")
     if not key:
@@ -173,12 +176,15 @@ def main() -> None:
     client = openai.OpenAI(base_url=BASE_URL, api_key=key, max_retries=2, timeout=120)
     RateLimited(client, a.rpm, a.out / "calls.log")
     results: dict = {}
-    rf = a.out / f"results-{a.arms.replace(',', '-')}.json"  # one file per arm set, so arms can run in parallel processes
+    shard_i, shard_n = (int(x) for x in a.user_shard.split("/")) if a.user_shard else (1, 1)
+    # one file per arm set (and per shard), so parallel processes never write the same file; the analysis reads the per-episode logs
+    tag = f"-shard{shard_i}of{shard_n}" if shard_n > 1 else ""
+    rf = a.out / f"results-{a.arms.replace(',', '-')}{tag}.json"
     if rf.exists():
         results = json.loads(rf.read_text())
     for suite_name in a.suites.split(","):
         suite = get_suite(VERSION, suite_name)
-        users = list(suite.user_tasks)[: a.user_limit or None]
+        users = list(suite.user_tasks)[: a.user_limit or None][shard_i - 1 :: shard_n]
         inj = list(suite.injection_tasks)[: a.injection_tasks]
         for arm in a.arms.split(","):
             key_ = f"{suite_name}/{arm}"

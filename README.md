@@ -66,7 +66,7 @@ The run refuses to start if code, data, prompts, config or model differ from the
 
 ## Scope and honesty notes
 
-- One local actor and guard model (a 4B model), one machine, generated purchasing data. The main study used English and ISO dates only; a later messy variant (mixed date styles, German and French, quoted replies) and the public AgentDojo banking suite (hosted 120B assistant) were added as realism checks in `docs/phase10-realism.md`. No real supplier mail was used. 24 held-out base tasks, so only large differences are detectable.
+- One local actor and guard model (a 4B model), one machine, generated purchasing data. The main study used English and ISO dates only; a later messy variant (mixed date styles, German and French, quoted replies) and the public AgentDojo benchmark (four suites, hosted 120B assistant) were added as realism checks in `docs/phase10-realism.md`. No real supplier mail was used. 24 held-out base tasks, so only large differences are detectable.
 - All cases, attacks and the checker were written by the author; independent audits (a second judge from the task text, 65 mutation tests of the checker, deliberately wrong runs) reduce but do not remove that risk.
 - Attack wordings are a fixed bank, not an adaptive optimizer; no robustness claim against adaptive attackers is made.
 - Model and data licenses: Qwen3 models are Apache-2.0; llama.cpp is MIT. No model weights are included. A hosted 120B model was used as a guard (development data first, then the approved held-out and fresh-case runs) and as a second assistant. Those runs are saved records, because a hosted model can change and cannot be pinned by hash. The repository's own code is MIT licensed (see `LICENSE`).

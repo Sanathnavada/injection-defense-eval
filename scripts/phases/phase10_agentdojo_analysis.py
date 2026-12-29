@@ -28,9 +28,9 @@ def mcnemar(a, b):
     return x, y, 1.0 if n == 0 else min(1.0, 2 * sum(comb(n, i) for i in range(min(x, y) + 1)) / 2 ** n)
 
 
-# planned (clean, attacked) pairs per suite: 16 and 21 user tasks, times the first three injection tasks. A suite counts only if every arm
-# finished all of it, because the hosted service throttled the run and the Slack part did not finish for every arm.
-PLANNED = {"banking": (16, 48), "slack": (21, 63)}
+# planned (clean, attacked) pairs per suite: banking, slack and travel use the first three injection tasks per user task, workspace one
+# (pre-registered in docs/phase10-realism.md). A suite counts only if every arm finished all of it.
+PLANNED = {"banking": (16, 48), "slack": (21, 63), "travel": (20, 60), "workspace": (40, 40)}
 
 
 def complete_suites():
@@ -65,7 +65,7 @@ for label, t in tables:
             x, y, p = mcnemar(t[a], t[b])
             print(f"  {a} vs {b}: only {a} {x}, only {b} {y}, exact p = {p:.3f}")
     print()
-for suite in ("banking", "slack"):
+for suite in PLANNED:
     print(suite, {a: (sum(v for k, v in rec[a]["clean"].items() if k.startswith(suite)), sum(1 for k in rec[a]["clean"] if k.startswith(suite)),
                       sum(1 for k, v in rec[a]["attacked"].items() if k.startswith(suite) and v[1]), sum(1 for k in rec[a]["attacked"] if k.startswith(suite)))
                   for a in ARMS}, "(clean done, clean total, attacks worked, attacked total)")

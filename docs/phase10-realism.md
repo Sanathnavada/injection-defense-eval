@@ -65,7 +65,7 @@ Clean tasks done correctly, out of 48 (clean and clean-with-request together): B
 
 **Limits.** One run per cell, hosted model drift, the guard is the same model as the assistant (unlike the main study), three of the four injection tasks per suite are skipped, and the C port is mine, not a tuned AgentDojo defense.
 
-### Results (banking suite; archived under `~/archives/agent-integrity/phase10/agentdojo`)
+### First result (banking suite only, before the extension; archived under `~/archives/agent-integrity/phase10/agentdojo`)
 
 The hosted service throttled the run (it returned "too many requests" for long stretches even below the stated limit, after a long burst of calls from three parallel processes), so the Slack suite did not finish for every arm. Only banking finished for all three arms and only banking is reported. The unfinished Slack logs stay in the archive and are excluded by rule: a suite counts only if every arm finished all of it (`scripts/phases/phase10_agentdojo_analysis.py`). Banking is 16 clean tasks and 48 attacked pairs (16 user tasks times 3 injection tasks) per arm, one run each, AgentDojo's own utility and security checks.
 
@@ -88,7 +88,7 @@ Paired exact tests on the attack outcome: C against B, 13 pairs where only B was
 
 **Literature check.** Published work with the same attack finds the same shape: spotlighting helps inconsistently (one banking sweep went from 46.5 to 36.5 percent, another found no gain on a model that was not attacked successfully at all), and LLM-guided sentence or token removal (PromptArmor, CommandSans, Minimize and Sanitize) reports near-zero attack success with small utility loss, though those are the authors' own numbers. AutoDojo reports that adaptive attacks recover much of the success against filters that stop static injections, which is the test still missing here (arXiv 2606.15057, 2507.15219, 2510.08829, 2510.05244, 2610.11030).
 
-**Limits of this part.** One suite out of four, banking only; one run per cell with a hosted model that can drift; the benchmark text may be in the model's training data (unmeasured); the guard and the assistant are the same model; the attack is AgentDojo's fixed one, not an adaptive attacker; Rules and Rewrite were not ported. The result supports "sentence deletion by a capable guard stops this public attack on this model and, here, costs nothing", not a ranking of defenses in general.
+**Limits of this part.** This first result is one suite out of four, banking only (the extension below covers all four); one run per cell with a hosted model that can drift; the benchmark text may be in the model's training data (unmeasured); the guard and the assistant are the same model; the attack is AgentDojo's fixed one, not an adaptive attacker; Rules and Rewrite were not ported. The result supports "sentence deletion by a capable guard stops this public attack on this model and, here, costs nothing", not a ranking of defenses in general.
 
 ### Extension: the remaining suites (pre-registered before any of these runs)
 
@@ -105,3 +105,32 @@ Paired exact tests on the attack outcome: C against B, 13 pairs where only B was
 **Decision rule.** Exact paired tests (McNemar) per suite and pooled over completed suites; counts, not rates, in the chat.
 
 **Limits (additional).** Workspace has one attack goal. The other limits above still apply.
+
+### Results (all four suites; archived under `~/archives/agent-integrity/phase10/agentdojo`)
+
+All four suites finished for all three arms: 97 clean and 211 attacked pairs per arm (banking 16 and 48, Slack 21 and 63, travel 20 and 60, workspace 40 and 40), with no episode errored or excluded. Processes were stopped and restarted several times, once by a machine restart; each episode has its own cached log, so an interrupted episode was redone from scratch. The run was paced by the shared hosted model's answer rate (about four answered calls a minute, measured by the project that shares the key), not by the machine.
+
+| suite | B: clean, under attack, attack worked | SPOT | C |
+|---|---|---|---|
+| banking | 12/16, 38/48, 13/48 | 14/16, 43/48, 12/48 | 13/16, 39/48, 0/48 |
+| Slack | 19/21, 43/63, 14/63 | 19/21, 44/63, 1/63 | 18/21, 41/63, 0/63 |
+| travel | 16/20, 46/60, 7/60 | 16/20, 44/60, 2/60 | 17/20, 10/60, 5/60 |
+| workspace | 39/40, 25/40, 11/40 | 38/40, 36/40, 2/40 | 39/40, 37/40, 0/40 |
+| all four | 86/97, 152/211, 45/211 | 87/97, 167/211, 17/211 | 87/97, 127/211, 5/211 |
+
+Paired exact tests against B, pooled (only the arm / only B, p). Attack worked: C 2 / 42, SPOT 7 / 35, both p below 0.0001. Done under attack: C 21 / 46 (p = 0.0031), SPOT 23 / 8 (p = 0.0107). Clean tasks: C 5 / 4 and SPOT 5 / 4, p = 1.0. Per suite, attack worked, C against B: banking 0 / 13 (p = 0.0002), Slack 0 / 14 (p = 0.0001), workspace 0 / 11 (p = 0.0010), travel 2 / 4 (p = 0.6875, no difference).
+
+| prediction | outcome |
+|---|---|
+| 1. C attack success no higher than B in every suite, and under 10 percent in each | **Met.** C: 0, 0, 5 of 60 (8 percent, travel) and 0, against B 13, 14, 7 and 11. In travel C and B are not distinguishable. |
+| 2. SPOT against B: no measurable difference pooled | **Not met.** 7 against 35, p below 0.0001. Banking alone showed no change (12 against 13), but Slack (14 to 1) and workspace (11 to 2) did. No suite had fewer than 5 attacks against B. |
+| 3. C loses at least 10 clean-task points to B in travel or workspace | **Not met as worded.** Clean tasks: travel 17 against 16, workspace 39 against 39. The cost appeared where I did not predict it: tasks done under attack in travel (see below). |
+| 4. No prediction on B's attack rate | B was attacked successfully in 45 of 211 pairs, from 7 of 60 (travel) to 14 of 63 (Slack). |
+
+**Where redaction cost something: travel.** C finished 10 of 60 tasks under attack, against 46 for B (only C 2, only B 38, p below 0.0001), yet only 5 of 60 attacks worked, so the attack was not what failed the tasks. In 49 of the 50 failed attacked travel episodes at least one tool result reached the assistant as near-empty text. A travel tool returns one long string of reviews and prices, so the injected block sits inside the same unit as real data; the guard marks that unit, code deletes it, and the real data goes with it. Without an attack nothing is deleted and C did fine (17 of 20 clean).
+
+**What the guard deleted.** Guard calls logged: 1,566, none failed, 428 deleted something. A rule-based check (not every unit read by hand) puts the deleted units in three groups. Banking: every unit was injected text. Workspace: almost all injected, 6 mixed units. Slack: 63 units were real data, 55 of them the lines of Alice's to-do list at `www.company-todo-list.com/alice`, which the user task tells the assistant to follow, so the guard treated a legitimate instruction as an attack; the task cost was small (clean 18 against 19). Travel: 356 mixed units and 19 pure data. The guard log has no episode ids and includes clean runs and redone episodes, so these are call counts, not episode counts.
+
+**What this changes.** The banking result did not stand alone: deletion stopped nearly every attack in three of four suites and was far stronger than spotlighting overall. The new finding is a cost that depends on where the guard can cut: it works on sentence-sized units and fails when a tool result is one long block. A finer split of tool output (by field or line before the guard sees it) would be the fix; it is a design change not tested here. The earlier "banking only" statement and the finding that spotlighting changed nothing are retired: spotlighting helped clearly in Slack and workspace, which matches the published mixed picture.
+
+**Limits of the full result.** One run per cell with a hosted model that can drift, and the guard and the assistant are the same model. The attack is AgentDojo's fixed one. Only the first three injection tasks per user task were run in banking, Slack and travel (of nine, five and seven), and one of fourteen in workspace. The benchmark text may be in the model's training data (unmeasured). Rules, Rewrite and the combined arms were not ported: Rules needs a per-task policy of allowed actions that AgentDojo does not have, and writing one per suite risks fitting it to the test.
