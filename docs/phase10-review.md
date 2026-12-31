@@ -60,3 +60,35 @@ Date: 2026-12-29. Slack, travel and workspace finished for every arm (97 clean a
 **Known limit:** the same model is assistant and guard, one run per cell, a fixed attack, a subset of injection tasks, and no Rules or combined arms (Rules need a per-task policy that AgentDojo does not have).
 
 **Operational finding.** The hosted model's real answer rate is far below its stated limit, and the client library was retrying refused requests invisibly, so declared and real request rates differed. The run script now logs every HTTP answer and does not retry on its own; the shared claim system's registered ceiling was corrected to the measured one.
+
+## Review of the whole AgentDojo stretch (four suites, finer units, run logging)
+
+Date: 2026-12-31. Written with the phase-review procedure after re-reading `phase10-realism.md`, the saved episodes and the repository as committed.
+
+**Assumptions, and how far each was checked.**
+- Observed: finer pieces restored travel on 20 attacked pairs (17 finished against 4, attack worked in 0) with the same guard, prompt and deletion code. The three written predictions held.
+- Observed: banking, Slack and workspace show no clean-task cost for deletion; the pooled attack count falls from 45 to 5 of 211.
+- Inferred: the travel failure is an effect of unit size and not of the guard model. The rerun supports it for one injection goal; the other suites and goals were not rerun.
+- Unchecked: the guard's deleted units were classified by a rule, not read by hand; contamination of the hosted model by AgentDojo; the hosted model on another day.
+
+**Other seats.**
+- *Attacker:* every attack here is a fixed script. "The Attacker Moves Second" (Nasr et al., USENIX Security 2026, arXiv 2510.09023) reports that adaptive attacks bypassed 12 published defenses, most above 90 percent, many of which had reported near-zero attack success on fixed attacks. Our near-zero counts are the same kind of evidence and must not be read as robustness. The README conclusion already lists the adaptive attacker as not tested.
+- *Operator:* the shared hosted key answers only a few requests a minute whatever the send rate, and the client library had been retrying invisibly, so declared and real rates differed. Now logged and fixed; the shared board's registered ceiling was corrected to the measured one.
+- *Maintainer in a year:* the old guard logs have no tool call id, so deletion counts for the first three runs stay by call. The AgentDojo environment is separate and pinned.
+- *Someone trying to prove it wrong:* the same model is assistant and guard, one run per cell, 20 pairs for the fix, so differences against no defense on attack success are not significant (p = 0.06) even though the direction is clear. The significant result is the recovered task completion against the first version (13 against 0, p = 0.0002).
+
+**Bias check.** The finer splitter and the three predictions were written after seeing the travel failure, on the same 20 pairs, so this is a repair checked on the data that revealed the problem, not a fresh test. The splitter encodes the way these travel tools print lists and dictionaries.
+
+**Realism check.** Cleaner than reality: one benchmark in a sandbox, English text, fixed attacks, a tool-output format the splitter was written for. Real tools return mixed formats (HTML, logs, JSON with nested text), where a hand-written splitter would need its own rules or a model-based splitter.
+
+**Search.** Related sanitizers describe the same granularity question: DataFilter (arXiv 2510.19207) removes only imperative sentences and reports attack success near 2 percent with about 1 percent utility loss; Sonar (arXiv 2605.01078) isolates whole injected blocks instead of single sentences; PromptArmor (arXiv 2507.15219) and the tool-output firewall (arXiv 2510.05244) report near-zero attack success with small utility loss. These were read as search summaries, not full papers, so this is weak evidence. None of the summaries reported a per-suite cost like travel, so our result neither confirms nor contradicts them.
+
+**Must fix now:** none open. README states which site figures are copied by hand, and its conclusion lists the adaptive attacker as not tested.
+
+**Add to the plan (later, not scheduled):**
+- An adaptive attacker on the redaction guard (the main missing test for the filter claim, per the paper above).
+- The finer split on the other suites and injection goals, and a splitter that does not depend on one print format.
+- A guard model different from the assistant.
+
+**Known limits:** as listed in the README scope notes and above. Not opened: Safari, Firefox, a real phone, a screen reader.
+

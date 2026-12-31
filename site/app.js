@@ -20,7 +20,7 @@ const bad = (t) => h("span", { class: "yes", text: t });
 const plain = (t) => h("span", { class: "neutral", text: t });
 
 // Set this to the public repository address (no trailing slash) once it exists. Links to the source appear only when it is set.
-const REPO_URL = "";
+const REPO_URL = "https://github.com/Sanathnavada/injection-defense-eval";
 
 const S = { summary: null, index: null, cases: {}, disguises: null };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
